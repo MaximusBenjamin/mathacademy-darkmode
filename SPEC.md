@@ -48,7 +48,7 @@ when absent (dev injection into a bare page) it falls back to defaults +
 
 Incremental sync: page backwards from `new Date().toString()` cursor via
 `GET /api/previous-tasks/{encodeURIComponent(cursor)}` (same-origin,
-`credentials:'include'`); next cursor = oldest `completed` in page minus 1 ms;
+`credentials:'include'`, header `X-Client-API-Version: 3`, tasks in `data.tasks`); next cursor = oldest `completed` in page minus 1 ms;
 stop on empty page, on seeing an id already cached, after 3 years, or 200
 pages; 200 ms delay between pages. (Ported from MA Grid, MIT — see LICENSE.)
 
@@ -77,7 +77,7 @@ div#mam-heatmap.mam-hm
 
 Mount: on `location.pathname === "/learn"` only, inserted as first child of
 `#incompleteTasks`. Heatmap level colors in heatmap.css:
-`--mam-l0:#363a4f; --mam-l1:#4a5f50; --mam-l2:#74a07a; --mam-l3:#a6da95;`
+`--mam-l0:var(--ctp-surface0); --mam-l1:#4a5f50; --mam-l2:#74a07a; --mam-l3:var(--ctp-green);`
 Card: background var(--ctp-mantle), 1px border var(--ctp-surface0), radius 6px.
 
 ## Site fixes contract (theme.css)
