@@ -169,7 +169,6 @@ html:not([data-mam-off]) #mam-heatmap {
   width: 10px;
   height: 10px;
   border-radius: 2px;
-  background: var(--mam-l0);
 }
 
 #mam-heatmap .mam-hm__cell--l0 { background: var(--mam-l0); }

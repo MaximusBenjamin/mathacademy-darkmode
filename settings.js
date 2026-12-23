@@ -3,22 +3,7 @@
 (function () {
   'use strict';
 
-  var DEFAULTS = {
-    mamTheme: true,
-    mamPalette: 'macchiato',
-    mamText: 'catppuccin',
-    mamHeatmap: true,
-    mamHeatmapSide: 'right',
-    mamStartDate: '',
-    mamThLow: 1,
-    mamThMed: 15,
-    mamThHigh: 30,
-    mamHideXpFrame: false,
-    mamStatsShown: {
-      streak: true, longest: true, avg: false, avgSession: true,
-      max: false, month: true, bestMonth: false,
-    },
-  };
+  var DEFAULTS = window.__mamDefaults;
 
   function apply(settings) {
     var html = document.documentElement;

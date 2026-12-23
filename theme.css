@@ -377,7 +377,6 @@ html:not([data-mam-off]) div[id$="-cancelButton"]:hover {
  * card stayed white -> pale text on white. Dark the containers; the exam's math
  * is client-side MathJax CHTML (uses currentColor, already themed) — unlike
  * lessons' server-rendered .mjpage SVG, so no fill override is needed here. */
-html:not([data-mam-off]) #questionAnswerContainer,
 html:not([data-mam-off]) #initialScreen,
 html:not([data-mam-off]) #retryScreen {
   background-color: var(--ctp-base) !important;
@@ -415,12 +414,6 @@ html:not([data-mam-off]) .questionWidget-skipButton {
 }
 
 /* --------------------------------------------------- sidebar as cards */
-
-html:not([data-mam-off]) .sidebarFrame {
-  background-color: var(--ctp-mantle) !important;
-  border: 1px solid var(--ctp-surface0) !important;
-  border-radius: 6px !important;
-}
 
 html:not([data-mam-off]) #estimatedCompletion,
 html:not([data-mam-off]) #overallXPFrame,

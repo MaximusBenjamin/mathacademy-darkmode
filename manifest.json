@@ -8,7 +8,7 @@
     {
       "matches": ["https://mathacademy.com/*", "https://www.mathacademy.com/*"],
       "css": ["theme.css", "heatmap.css"],
-      "js": ["settings.js"],
+      "js": ["defaults.js", "settings.js"],
       "run_at": "document_start"
     },
     {

@@ -3,17 +3,6 @@
 (function () {
   'use strict';
 
-  var DEFAULTS = {
-    mamTheme: true,
-    mamHeatmap: true,
-    mamHeatmapSide: 'right',
-    mamStartDate: '',
-    mamThLow: 1,
-    mamThMed: 15,
-    mamThHigh: 30,
-    mamHideXpFrame: false,
-  };
-
   var DAY_MS = 24 * 60 * 60 * 1000;
   var THREE_YEARS_MS = 3 * 365 * DAY_MS;
   var MAX_PAGES = 1000;               // safety stop; three years is a few hundred
@@ -93,7 +82,7 @@
       try { override = JSON.parse(localStorage.mamSettings || '{}'); } catch (e) {}
       s = override;
     }
-    return Object.assign({}, DEFAULTS, s);
+    return Object.assign({}, window.__mamDefaults, s);
   }
 
   // ---------- dates ----------

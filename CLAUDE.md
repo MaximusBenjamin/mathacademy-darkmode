@@ -41,7 +41,7 @@ The user is learning; keep explanations concise and to the point.
 2. Verify theme.css braces balance.
 3. `git add -A && git commit && git push origin main` — then confirm `local == origin/main`.
 4. Rebuild the Downloads zip and remove the old one:
-   `rm -f ~/Downloads/mathacademy-darkmode-v*.zip && zip -qr ~/Downloads/mathacademy-darkmode-v<X.Y.Z>.zip manifest.json theme.css heatmap.css settings.js app.js heatmap.js options.html options.js fonts icons LICENSE -x '*.DS_Store'`
+   `rm -f ~/Downloads/mathacademy-darkmode-v*.zip && zip -qr ~/Downloads/mathacademy-darkmode-v<X.Y.Z>.zip manifest.json theme.css heatmap.css defaults.js settings.js app.js heatmap.js options.html options.js fonts icons LICENSE -x '*.DS_Store'`
 5. The user reloads the unpacked extension in Brave to test.
 
 ## Live verification (test before implementing)
