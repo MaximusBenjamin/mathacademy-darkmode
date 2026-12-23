@@ -1,5 +1,5 @@
 // Runs the extension in a headless browser on the pages in test/pages.
-//   node test/run.js [suite...] [--shots <folder>] [--ext <extension folder>] [--symbols <the site's math-icons.svg>]
+//   node test/run.js [suite...] [--shots <folder>] [--ext <extension folder>] [--img <folder with real pictures of the site>]
 // No packages needed. BROWSER=<path> picks the browser: Brave, Chromium or Chrome
 // for Testing (plain Chrome does not load extensions from the command line).
 // Every request is answered from here; nothing reaches the site.
@@ -11,7 +11,7 @@ const path = require('path');
 const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? path.resolve(process.argv[i + 1]) : null; };
 const EXT = arg('--ext') || path.join(__dirname, '..');
 const SHOTS = arg('--shots');
-const SYMBOLS = arg('--symbols'); // only for a screenshot worth looking at
+const IMG = arg('--img'); // only for screenshots worth looking at
 const BROWSER = process.env.BROWSER || '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser';
 const PAGES = path.join(__dirname, 'pages');
 const read = (f) => fs.readFileSync(path.join(PAGES, f), 'utf8');
@@ -54,6 +54,19 @@ function random(seed) {
 const NAMES = { old: (n) => OLD[n] || n, current: (n) => n, random1: random(7), random2: random(20261223) };
 
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+// Like the site's logo: solid white, with a dark blue and a mid blue bar.
+const logoPng = (() => {
+  const zlib = require('zlib'), w = 61, h = 34;
+  const raw = Buffer.concat(Array.from({ length: h }, (_, y) => Buffer.from([0, ...Array.from({ length: w }, (_, x) =>
+    y < 5 || y > 28 || x < 8 || x > 52 || (x > 27 && x < 33) ? [255, 255, 255] : x < 30 ? [30, 25, 78] : [74, 144, 226]).flat()])));
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type), data]), out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length); body.copy(out, 4); out.writeUInt32BE(zlib.crc32(body), body.length + 4);
+    return out;
+  };
+  const head = Buffer.alloc(13); head.writeUInt32BE(w); head.writeUInt32BE(h, 4); head.set([8, 2, 0, 0, 0], 8);
+  return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+})();
 const state = { page: 'dashboard', names: 'current', empty: false, api: 200, bareApi: false };
 const log = [];
 
@@ -62,7 +75,9 @@ function answer(url, headers) {
   if (u.host !== 'mathacademy.com') return null;
   const rename = (s) => s.replace(NUMBERED, NAMES[state.names]);
   if (u.pathname === '/css/page.css') return ['text/css', rename(read(state.page + '.css'))];
-  if (SYMBOLS && u.pathname === '/img/math-icons.svg') return ['image/svg+xml', fs.readFileSync(SYMBOLS)];
+  const real = IMG && u.pathname.startsWith('/img/') && path.join(IMG, path.basename(u.pathname));
+  if (real && fs.existsSync(real)) return [real.endsWith('svg') ? 'image/svg+xml' : 'image/png', fs.readFileSync(real)];
+  if (/^\/img\/(math-academy-350-logo|p7)\.png$/.test(u.pathname)) return ['image/png', logoPng];
   if (u.pathname.startsWith('/img/')) return ['image/png', png];
   if (u.pathname.startsWith('/api/previous-tasks/')) {
     log.push(headers['X-Client-API-Version'] || headers['x-client-api-version'] || 'no version');
@@ -78,6 +93,7 @@ function answer(url, headers) {
   }
   if (u.pathname === '/learn' || u.pathname === '/page') {
     let html = rename(read(state.page + '.html'));
+    if (state.logo) html = html.replace('class="logo" src="/img/math-academy-350-logo.png"', state.logo);
     if (state.empty) html = html.replace(/(<div id="(?:i531|incompleteTasks)">)[\s\S]*?(<\/div>\n<div id="i166">)/, '$1$2');
     return ['text/html; charset=utf-8', html];
   }
@@ -265,7 +281,7 @@ const WATCH_FRAMES = `(() => {
         return s.visibility !== 'hidden' && r.width > 30 && r.height > 5 && !e.closest('[data-keep], #mam-heatmap') &&
           (s.backgroundColor.match(/\\d+/g) || []).slice(0, 3).every((v) => v > 225) && !/, 0\\)/.test(s.backgroundColor);
       });
-      window.frames_.push([document.body.querySelectorAll('*').length, white.length, white.slice(0, 3).map((e) => e.id || e.className).join()]);
+      window.frames_.push([document.body.querySelectorAll('*').length, white.length, white.slice(0, 3).map((e) => e.id || e.className).join(), getComputedStyle(document.body).backgroundColor]);
     });
     o.observe(document.documentElement);
   };
@@ -281,11 +297,12 @@ function check(what, ok, detail) {
 }
 
 const LEARN = 'https://mathacademy.com/learn', PAGE = 'https://mathacademy.com/page';
-const LOOKS = [{}, { mamText: 'white' }, { mamText: 'warm' }, { mamPalette: 'fusion' }, { mamPalette: 'fusion', mamText: 'white' }, { mamPalette: 'fusion', mamText: 'warm' }];
-const lookName = (l) => (l.mamPalette || 'macchiato') + '/' + (l.mamText || 'catppuccin');
+const MACCHIATO = { mamPalette: 'macchiato' };
+const LOOKS = [MACCHIATO, { mamPalette: 'macchiato', mamText: 'white' }, { mamPalette: 'macchiato', mamText: 'warm' }, { mamPalette: 'fusion' }, { mamPalette: 'fusion', mamText: 'white' }, { mamPalette: 'fusion', mamText: 'warm' }];
+const lookName = (l) => l.mamPalette + '/' + (l.mamText || 'catppuccin');
 
 async function load(page, names, more = {}) {
-  Object.assign(state, { page, names, empty: false, api: 200 }, more);
+  Object.assign(state, { page, names, empty: false, api: 200, logo: null }, more);
   const t = await openTab(more.browser);
   await t.tab('Page.addScriptToEvaluateOnNewDocument', { source: WATCH_FRAMES });
   await t.goto(page === 'dashboard' ? LEARN : PAGE);
@@ -294,13 +311,13 @@ async function load(page, names, more = {}) {
 }
 
 async function readable(palette) {
-  for (const look of LOOKS.filter((l) => (l.mamPalette || 'macchiato') === palette)) {
+  for (const look of LOOKS.filter((l) => l.mamPalette === palette)) {
     await settings(look);
     for (const page of ['dashboard', 'lesson']) {
       for (const names of Object.keys(NAMES)) {
         const t = await load(page, names);
         const closed = await t.ev(() => T.faults());
-        if (!look.mamText) await t.shot(`${page}-${names}-${look.mamPalette || 'macchiato'}`);
+        if (!look.mamText) await t.shot(`${page}-${names}-${look.mamPalette}`);
         await t.ev(() => { T.showAll(); return T.settle(200); });
         const all = await t.ev(() => T.faults());
         const bad = [...new Set([...closed.dim, ...closed.white, ...all.dim, ...all.white])];
@@ -319,7 +336,7 @@ async function sameLook() {
   const f = await load('dashboard', 'current');
   check('the theme\'s own borders stay as they are', await f.ev(() => ['courseFrame', 'task-9004'].map((i) => getComputedStyle(document.getElementById(i)).borderTopColor).join()) === 'rgb(56, 56, 56),rgb(56, 56, 56)');
   await f.close();
-  await settings({});
+  await settings(MACCHIATO);
   const seen = {};
   for (const names of Object.keys(NAMES)) {
     const t = await load('dashboard', names);
@@ -352,7 +369,7 @@ async function sameLook() {
 }
 
 async function lessonParts() {
-  await settings({});
+  await settings(MACCHIATO);
   const t = await load('lesson', 'random1');
   const style = (sel, p) => t.ev((s, q) => getComputedStyle(document.querySelector(s))[q], sel, p);
   const mark = (n) => t.ev((s) => document.querySelector(`[data-t="${s}"]`).getAttribute('data-ma-bg'), n);
@@ -418,7 +435,7 @@ async function questions() {
     fusion: null, // read from the theme below
   };
   for (const palette of ['macchiato', 'fusion']) {
-    await settings(palette === 'fusion' ? { mamPalette: 'fusion' } : {});
+    await settings({ mamPalette: palette });
     for (const names of ['old', 'current', 'random1']) {
       const is = `${names} names, ${palette}`;
       const t = await load('lesson', names);
@@ -490,11 +507,11 @@ async function questions() {
     }
   }
   // Same place and size as without the theme's marks, apart from the font.
-  await settings({});
+  await settings(MACCHIATO);
   const t = await load('lesson', 'random1');
   const sizes = () => t.ev(() => ['closed', 'closedBlue', 'list', 'option2', 'sheet'].map((n) => { const e = document.querySelector(`[data-t=${n}]`), s = getComputedStyle(e); return [n, s.position, s.zIndex, s.top, s.left, s.display].join(' ') + ' ' + [...e.querySelectorAll('svg')].map((g) => getComputedStyle(g).verticalAlign + g.getAttribute('height')).length; }).join('; '));
   const on = await sizes();
-  await settings({ mamTheme: false }); await sleep(200);
+  await settings({ ...MACCHIATO, mamTheme: false }); await sleep(200);
   const off = await sizes();
   check('dropdown: placed as the site places it', on.replace(/[\d.]+px/g, '') === off.replace(/[\d.]+px/g, ''), on);
   await t.close();
@@ -502,17 +519,17 @@ async function questions() {
 
 // Every symbol button shows its own symbol, with the theme on and off.
 async function symbols() {
-  for (const [look, names] of [[{}, 'current'], [{ mamPalette: 'fusion' }, 'random1'], [{}, 'old'], [{ mamTheme: false }, 'current']]) {
+  for (const [look, names] of [[MACCHIATO, 'current'], [{ mamPalette: 'fusion' }, 'random1'], [MACCHIATO, 'old'], [{ mamTheme: false }, 'current']]) {
     await settings(look);
     const t = await load('symbols', names);
-    const is = `${names} names, ${look.mamTheme === false ? 'theme off' : look.mamPalette || 'macchiato'}`;
+    const is = `${names} names, ${look.mamTheme === false ? 'theme off' : look.mamPalette}`;
     const wrong = await t.ev(() => [...document.querySelectorAll('div[class$="Icon"]')].map((e, i) => {
       const s = getComputedStyle(e);
       return [e.className.split(' ')[1], s.backgroundPosition.replace(/0%/g, '0px'), `${-43 * (i % 8)}px ${-31 * Math.floor(i / 8)}px`, s.backgroundSize];
     }).filter(([, is, should, size]) => is !== should.replace('-0px', '0px') || size !== '340px 554px'));
     const count = await t.ev(() => document.querySelectorAll('div[class$="Icon"]').length);
     check(`symbol buttons: each its own symbol: ${is}`, count === 137 && !wrong.length, `${count - wrong.length} of ${count}` + (wrong.length ? ' wrong: ' + JSON.stringify(wrong.slice(0, 3)) : ''));
-    await t.shot(`symbols-${names}-${look.mamTheme === false ? 'off' : look.mamPalette || 'macchiato'}`);
+    await t.shot(`symbols-${names}-${look.mamTheme === false ? 'off' : look.mamPalette}`);
     if (look.mamTheme !== false) check(`  light on dark, with a quiet edge: ${is}`, await t.ev(() => [...document.querySelectorAll('.piIcon, .squareIcon')].every((e) => {
       const s = getComputedStyle(e); return /^invert\(1\)/.test(s.filter) && s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.borderTopColor === 'rgba(0, 0, 0, 0.2)';
     })));
@@ -531,8 +548,75 @@ async function symbols() {
   }
 }
 
-async function noFlash() {
+// Fusion Gray unless somebody chose otherwise.
+async function palettes() {
+  const FUSION = 'rgb(42, 42, 42)', MAC = 'rgb(30, 32, 48)';
+  const look = (t) => t.ev(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.getElementById('courseFrame')).backgroundColor].join());
+  for (const [what, stored, want] of [
+    ['nothing stored', {}, FUSION], ['macchiato stored', MACCHIATO, MAC], ['fusion stored', { mamPalette: 'fusion' }, FUSION],
+    ['other settings stored, no palette', { mamText: 'warm', mamHeatmapSide: 'left', mamThLow: 2 }, FUSION],
+  ]) {
+    await settings(stored);
+    const t = await load('dashboard', 'current');
+    const got = await look(t);
+    // Every frame with a page in it, from the first.
+    const seen = await t.ev(() => [...new Set(window.frames_.map((f) => f[3]).filter(Boolean))]);
+    check(`palette: ${what}`, got === [want, want].join(), got);
+    check(`  in that palette from the first frame: ${what}`, seen.join() === want, seen);
+    await t.close();
+  }
+  // Through the options page, as people do it.
   await settings({});
+  const o = await openTab();
+  await o.goto(`chrome-extension://${extId}/options.html`);
+  const set = (id, value) => o.ev((i, v) => { const e = document.getElementById(i); if (e.type === 'checkbox') e.checked = v; else e.value = v; e.dispatchEvent(new Event('change')); return new Promise((r) => setTimeout(() => chrome.storage.sync.get(null, r), 100)); }, id, value);
+  check('options page shows Fusion when nothing is stored', await o.ev(() => document.getElementById('mamPalette').value) === 'fusion');
+  let stored = await set('mamText', 'white');
+  check('changing another setting does not store a palette', !('mamPalette' in stored) && stored.mamText === 'white', stored);
+  stored = await set('mamPalette', 'macchiato');
+  const t = await load('dashboard', 'current');
+  check('macchiato chosen there is stored and used', stored.mamPalette === 'macchiato' && await look(t) === [MAC, MAC].join(), stored);
+  await set('mamPalette', 'fusion'); await t.ev(() => T.settle(200));
+  check('and back to Fusion on an open page', await look(t) === [FUSION, FUSION].join());
+  await t.close(); await o.close();
+}
+
+// The logo without its white box, whatever is left of its class and file name.
+async function logo() {
+  const pixels = async (t) => {
+    const box = await t.ev(() => { const r = document.querySelector('td a img').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 }; });
+    const { data } = await t.tab('Page.captureScreenshot', { format: 'png', clip: box });
+    return t.ev(async (d) => {
+      const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode();
+      const c = document.createElement('canvas').getContext('2d'); c.drawImage(i, 0, 0);
+      return [[2, 2], [58, 31], [30, 17], [18, 17], [42, 17]].map(([x, y]) => [...c.getImageData(x, y, 1, 1).data].slice(0, 3));
+    }, data);
+  };
+  const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  for (const palette of ['macchiato', 'fusion']) {
+    const bar = palette === 'fusion' ? [42, 42, 42] : [30, 32, 48];
+    for (const [what, more] of [['as it is', {}], ['old names', { names: 'old' }], ['without its class', { logo: 'src="/img/math-academy-350-logo.png"' }], ['class and file renamed', { logo: 'class="c7" src="/img/p7.png"', names: 'random1' }]]) {
+      await settings({ mamPalette: palette });
+      const t = await load('dashboard', more.names || 'current', { logo: more.logo || null });
+      const p = await pixels(t);
+      const near = (a) => a.every((v, i) => Math.abs(v - bar[i]) <= 2);
+      check(`logo ${what}, ${palette}: no box, both parts light`, near(p[0]) && near(p[1]) && near(p[2]) && lum(p[3]) > 120 && lum(p[4]) > 90, p.map((x) => x.join(' ')));
+      if (what === 'as it is') {
+        check('  no other picture is touched', await t.ev(() => document.querySelectorAll('[data-ma-logo]').length) === 1);
+        await t.shot('logo-' + palette);
+      }
+      await t.close();
+    }
+  }
+  await settings({ mamTheme: false });
+  const t = await load('dashboard', 'current');
+  const p = await pixels(t);
+  check('logo with the theme off: as sent', Math.min(...p[0]) >= 253 && await t.ev(() => !document.querySelector('td a img').hasAttribute('style')), p[0]);
+  await t.close();
+}
+
+async function noFlash() {
+  await settings(MACCHIATO);
   for (const page of ['dashboard', 'lesson']) {
     const t = await load(page, 'random2');
     const frames = await t.ev(() => window.frames_);
@@ -542,7 +626,7 @@ async function noFlash() {
 }
 
 async function quiet() {
-  await settings({});
+  await settings(MACCHIATO);
   const t = await load('dashboard', 'current');
   // Our own marks must not set us off again.
   const idle = await t.ev(async () => {
@@ -604,11 +688,19 @@ async function heatmap() {
       const h = await t.ev(() => { const r = document.getElementById('mam-heatmap'); return r && { prev: r.previousElementSibling?.id || null, next: r.nextElementSibling?.id, streak: r.querySelector('.mam-hm__stat-value').textContent }; });
       const placed = h && (side === 'right' ? h.prev === null && h.next === 'task-9001' : h.prev === 'courseFrame' && h.next === 'xpFrame');
       check(`heatmap: ${side}, ${names} names`, placed && h.streak === '8', h);
+      if (side === 'left') {
+        const cut = await t.ev(() => {
+          const edge = document.querySelector('.mam-hm__wrap').getBoundingClientRect(), weeks = [...document.querySelectorAll('.mam-hm__days > :nth-child(7n + 1)')].map((c) => c.getBoundingClientRect());
+          const shown = weeks.filter((w) => w.right > edge.left && w.left < edge.right);
+          return { weeks: shown.length, cut: shown.filter((w) => w.left < edge.left - 0.5 || w.right > edge.right + 0.5).length, last: shown.at(-1) && weeks.at(-1).left === shown.at(-1).left };
+        });
+        check(`  only whole weeks, up to this one: ${names} names`, cut.weeks > 15 && cut.cut === 0 && cut.last, cut);
+      }
       if (names === 'current') await t.shot('heatmap-' + side);
       await t.close();
     }
   }
-  await settings({});
+  await settings(MACCHIATO);
   let t = await load('dashboard', 'random1', { empty: true });
   check('heatmap: also with no open tasks', await t.ev(() => { const r = document.getElementById('mam-heatmap'); return !!r && r.parentElement.nextElementSibling.textContent.includes('A Finished Lesson'); }));
   await t.close();
@@ -620,7 +712,7 @@ async function heatmap() {
 
 // Rules that must hold whatever the site does, over generated pages and changes.
 async function generated() {
-  for (const [seed, look] of [[1, {}], [2, { mamPalette: 'fusion', mamText: 'white' }]]) {
+  for (const [seed, look] of [[1, MACCHIATO], [2, { mamPalette: 'fusion', mamText: 'white' }]]) {
     await settings(look);
     const t = await load('lesson', 'current');
     const r = await t.ev(async (seed) => {
@@ -669,7 +761,7 @@ async function generated() {
 
 const suites = {
   macchiato: () => readable('macchiato'), fusion: () => readable('fusion'),
-  sameLook, lessonParts, questions, symbols, noFlash, themeOff, heatmap, generated, quiet,
+  sameLook, lessonParts, questions, symbols, palettes, logo, noFlash, themeOff, heatmap, generated, quiet,
 };
 
 async function run(names) {
@@ -690,7 +782,7 @@ async function runAll() {
     c.stdout.on('data', (d) => { out += d; });
     c.on('close', (code) => { process.stdout.write(out); if (code) failed++; done(); });
   });
-  await Promise.all([child(['macchiato']), child(['fusion']), child(['sameLook', 'lessonParts', 'noFlash', 'themeOff']), child(['heatmap', 'generated']), child(['questions', 'symbols'])]);
+  await Promise.all([child(['macchiato']), child(['fusion']), child(['sameLook', 'lessonParts', 'noFlash', 'themeOff']), child(['heatmap', 'generated']), child(['questions', 'symbols']), child(['palettes', 'logo'])]);
   await child(['quiet']);
 }
 

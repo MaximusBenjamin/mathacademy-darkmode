@@ -30,7 +30,7 @@ The user is learning; keep explanations concise and to the point.
 - **All color flows through the `--ctp-*` vars** defined once in theme.css's first
   `html:not([data-mam-off])` block. Never
   hardcode a hex in a rule — a new palette = override the var block only (that's how the
-  `[data-mam-palette="fusion"]` variant works). Text tone = `[data-mam-text="white|warm"]`.
+  `[data-mam-palette="macchiato"]` variant works; without it: Fusion Gray). Text tone = `[data-mam-text="white|warm"]`.
 - **CSS can't read text**, so JS stamps attributes for it: `data-ma-type` (app.js),
   `data-mam-*` (settings.js). Selector-on-content problems are solved in JS, not CSS.
 - **Keep braces balanced.** Before committing theme.css, verify:

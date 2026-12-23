@@ -5,13 +5,13 @@
 /* ---------------------------------------------------------------- palette */
 
 html:not([data-mam-off]) {
-  --ctp-base: #24273a;
-  --ctp-mantle: #1e2030;
-  --ctp-crust: #181926;
-  --ctp-surface0: #363a4f;
-  --ctp-surface1: #494d64;
-  --ctp-surface2: #5b6078;
-  --ctp-overlay0: #6e738d;
+  --ctp-base: #303030;
+  --ctp-mantle: #2a2a2a;
+  --ctp-crust: #232323;
+  --ctp-surface0: #383838;
+  --ctp-surface1: #454545;
+  --ctp-surface2: #565656;
+  --ctp-overlay0: #6e6e6e;
   --ctp-subtext0: #a5adcb;
   --ctp-text: #cad3f5;
   --ctp-lavender: #b7bdf8;
@@ -30,18 +30,19 @@ html:not([data-mam-off]) {
 
 /* -------------------------------------------------- alternate palettes */
 /* The whole theme resolves through the --ctp-* variables above, so a new
- * theme is just a variable-block override. "Fusion Gray" neutralises the 7
- * grey tones (backgrounds / surfaces / borders) to Autodesk Fusion's flat
- * #2a2a2a family and leaves every text + accent colour Catppuccin. Gated on
- * data-mam-palette, which settings.js stamps from the mamPalette setting. */
-html:not([data-mam-off])[data-mam-palette="fusion"] {
-  --ctp-crust:    #232323;
-  --ctp-mantle:   #2a2a2a;
-  --ctp-base:     #303030;
-  --ctp-surface0: #383838;
-  --ctp-surface1: #454545;
-  --ctp-surface2: #565656;
-  --ctp-overlay0: #6e6e6e;
+ * theme is just a variable-block override. The default, "Fusion Gray", has the
+ * flat #2a2a2a family of Autodesk Fusion for its 7 grey tones (backgrounds /
+ * surfaces / borders) with Catppuccin's text and accent colours. "Macchiato"
+ * puts Catppuccin's own greys back. Gated on data-mam-palette, which settings.js
+ * stamps from the mamPalette setting. */
+html:not([data-mam-off])[data-mam-palette="macchiato"] {
+  --ctp-crust:    #181926;
+  --ctp-mantle:   #1e2030;
+  --ctp-base:     #24273a;
+  --ctp-surface0: #363a4f;
+  --ctp-surface1: #494d64;
+  --ctp-surface2: #5b6078;
+  --ctp-overlay0: #6e738d;
 }
 
 /* Text-colour options (independent of palette): the default Catppuccin "Text"
@@ -193,10 +194,22 @@ html:not([data-mam-off]) ::selection {
 
 /* Site graphics are drawn for a light page; invert + hue-rotate keeps hues
  * while flipping lightness, and screen blending drops black boxes. */
-html:not([data-mam-off]) img[src*="/graphics/"],
-html:not([data-mam-off]) img.logo {
+html:not([data-mam-off]) img[src*="/graphics/"] {
   filter: invert(1) hue-rotate(180deg) !important;
   mix-blend-mode: screen !important;
+}
+
+/* The site's logo has a white background. Blending cannot remove it: the bar it
+ * is in is a layer of its own, with nothing behind the logo to blend with. So
+ * the picture is its own mask: everything minus its brightness, taken three times
+ * over so that only the near-white goes. app.js finds it and gives its address. */
+html:not([data-mam-off]) img[data-ma-logo] {
+  filter: invert(1) hue-rotate(180deg) !important;
+  mask-image: linear-gradient(#000, #000), var(--ma-logo), var(--ma-logo), var(--ma-logo) !important;
+  mask-mode: alpha, luminance, luminance, luminance !important;
+  mask-composite: exclude, intersect, intersect !important;
+  mask-size: 100% 100% !important;
+  mask-origin: content-box !important;
 }
 
 /* ------------------------------------------------------------- task cards */

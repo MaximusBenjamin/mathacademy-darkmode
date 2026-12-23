@@ -6,16 +6,16 @@ and the MA Grid extension with one integrated, configurable package.
 
 ## Features
 
-- **Full Macchiato theme** — base/mantle surfaces, mauve headings, blue links,
-  themed buttons, progress bars, leaderboard, league popup. A "Fusion Gray"
-  palette and three text colours are options.
+- **Full dark theme** — flat grey surfaces, mauve headings, blue links,
+  themed buttons, progress bars, leaderboard, league popup. Two palettes,
+  "Fusion Gray" (default) and Catppuccin Macchiato, and three text colours.
 - **Cleaner task cards** — lock/checkmark images replaced with glyphs;
   task types color-coded (Lesson = blue, Review = green, Multistep = peach,
   Assessment = mauve, Diagnostic = teal) via a colored label and left edge.
 - **Math graphics dark-mode** — invert + hue-rotate + screen-blend so axes/labels
   turn light while curve colors and the page background stay seamless.
 - **Activity heatmap** (ported from [MA Grid](https://github.com/thaske/ma-grid),
-  MIT) — Macchiato green levels, streak/XP stats, monthly XP stats, and a
+  MIT) — green levels, streak/XP stats, monthly XP stats, and a
   **start date** setting: stats count from that day and earlier cells stay
   blank. The grid always shows the last 12 months. Days are the ones Math
   Academy records, and history is kept separately for each account.
@@ -36,7 +36,7 @@ widget, clear cache).
 
 | file        | role                                                        |
 |-------------|-------------------------------------------------------------|
-| theme.css   | the whole Macchiato theme (gated on `html:not([data-mam-off])`) |
+| theme.css   | the whole theme, both palettes (gated on `html:not([data-mam-off])`) |
 | heatmap.css | heatmap card styles                                         |
 | defaults.js | default settings, shared by settings.js and the options page |
 | settings.js | document_start: reads storage, stamps `<html>` attributes   |

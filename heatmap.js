@@ -555,7 +555,22 @@
     // at the right edge so the most recent weeks (and today) are visible.
     if (root.classList.contains('mam-hm--sidebar')) {
       var wrapEl = root.querySelector('.mam-hm__wrap');
-      if (wrapEl) wrapEl.scrollLeft = wrapEl.scrollWidth;
+      if (wrapEl) {
+        wrapEl.style.marginRight = '';
+        wrapEl.scrollLeft = wrapEl.scrollWidth;
+        // Seldom a whole number of weeks wide: give up the few pixels in which
+        // the first week would be cut through.
+        var edge = wrapEl.getBoundingClientRect().left;
+        for (var c = 0; c < els.days.children.length; c += 7) {
+          var week = els.days.children[c].getBoundingClientRect();
+          if (week.right <= edge) continue;
+          if (week.left < edge - 0.5) {
+            wrapEl.style.marginRight = (week.right + 2 - edge) + 'px'; // 2: the gap
+            wrapEl.scrollLeft = wrapEl.scrollWidth;
+          }
+          break;
+        }
+      }
     }
   }
 

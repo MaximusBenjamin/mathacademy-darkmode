@@ -5,6 +5,7 @@
 //   data-ma-line    soft | edge (light borders) | strong (dark ones, on a dark surface)
 //   data-ma-shadow  light shadows
 //   data-ma-text    text that would be hard to read, or whose meaning is its colour
+//   data-ma-logo    the site's logo, with its address in --ma-logo
 //   data-ma-type / data-ma-header   task cards (CSS cannot select on label text)
 //   data-ma-maths   formulas sent as SVG: accent | author | plain
 //   data-ma-ink / data-ma-box       coloured parts of formulas
@@ -109,7 +110,7 @@
   // Tags whose text colour theme.css sets, hiding the site's own.
   var BLANKET = /^(body|div|span|td|p|li|h[1-4])$/;
   // The theme inverts these, so they need a dark page behind them.
-  var INVERTED = 'img[src*="/graphics/"], img.logo';
+  var INVERTED = 'img[src*="/graphics/"], img.logo, img[data-ma-logo]';
 
   function collect(e, into) {
     if (into.has(e) || e.matches(SKIP)) return;
@@ -317,6 +318,32 @@
     });
   }
 
+  // ---------- logo ----------
+
+  // By its class or its file; should both change, the picture that is a link in
+  // the bar fixed to the top of the page.
+  function isLogo(img) {
+    if (img.matches('img.logo, img[src*="math-academy"][src*="logo"]')) return true;
+    if (!img.closest('a')) return false;
+    for (var p = img.parentElement; p && p !== document.body; p = p.parentElement) {
+      var cs = getComputedStyle(p);
+      if (cs.position === 'fixed') return parseFloat(cs.top) === 0 && p.getBoundingClientRect().height <= 90;
+    }
+    return false;
+  }
+
+  function stampLogo(img) {
+    if (!img.src || !isLogo(img)) return;
+    img.style.setProperty('--ma-logo', 'url("' + (img.currentSrc || img.src).replace(/["\\\n]/g, encodeURIComponent) + '")');
+    img.setAttribute('data-ma-logo', '');
+  }
+
+  function unstampLogo(img) {
+    img.style.removeProperty('--ma-logo');
+    if (!img.getAttribute('style')) img.removeAttribute('style');
+    img.removeAttribute('data-ma-logo');
+  }
+
   // ---------- task cards ----------
 
   var TYPES = ['lesson', 'review', 'multistep', 'assessment', 'diagnostic'];
@@ -485,6 +512,7 @@
     if (!on || !(roots.length || list.size)) return;
 
     findMaths(roots, list);
+    each(roots, 'img', stampLogo);
     each(roots, '.taskHeader > span, [id^="task-"] > div > span', stamp);
     var backdrop = paint(Array.from(list));
     keepPaper(roots, backdrop);
@@ -549,6 +577,7 @@
   function onLoad(ev) {
     // A style sheet that arrives late can repaint anything.
     if (ev.target.localName === 'link') queuePage();
+    else if (ev.target.localName === 'img' && document.body) stampLogo(ev.target); // its address can be new
   }
 
   function onFadeEnd(ev) {
@@ -578,6 +607,7 @@
     document.removeEventListener('transitionend', onFadeEnd, true);
     document.removeEventListener('pointerover', onPointer, true);
     html.removeEventListener('pointerleave', onPointer);
+    Array.prototype.forEach.call(document.querySelectorAll('img[data-ma-logo]'), unstampLogo);
     var all = MARKS.concat('data-ma-type', 'data-ma-header', 'data-ma-maths', 'data-ma-ink', 'data-ma-box');
     Array.prototype.forEach.call(document.querySelectorAll('[' + all.join('], [') + ']'), function (e) {
       all.forEach(function (a) { e.removeAttribute(a); });

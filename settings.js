@@ -9,7 +9,7 @@
     var html = document.documentElement;
     if (settings.mamTheme) html.removeAttribute('data-mam-off');
     else html.setAttribute('data-mam-off', '');
-    if (settings.mamPalette === 'fusion') html.setAttribute('data-mam-palette', 'fusion');
+    if (settings.mamPalette === 'macchiato') html.setAttribute('data-mam-palette', 'macchiato');
     else html.removeAttribute('data-mam-palette');
     if (settings.mamText === 'white' || settings.mamText === 'warm') html.setAttribute('data-mam-text', settings.mamText);
     else html.removeAttribute('data-mam-text');

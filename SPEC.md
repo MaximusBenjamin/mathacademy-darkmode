@@ -5,12 +5,20 @@ MV3 extension, plain JS/CSS, no build step, loaded unpacked. All files at repo r
 ## Palette (CSS custom properties, defined once in theme.css, only while the theme is on)
 
 ```
---ctp-base:#24273a; --ctp-mantle:#1e2030; --ctp-crust:#181926;
---ctp-surface0:#363a4f; --ctp-surface1:#494d64; --ctp-surface2:#5b6078;
---ctp-overlay0:#6e738d; --ctp-subtext0:#a5adcb; --ctp-text:#cad3f5;
+--ctp-base:#303030; --ctp-mantle:#2a2a2a; --ctp-crust:#232323;
+--ctp-surface0:#383838; --ctp-surface1:#454545; --ctp-surface2:#565656;
+--ctp-overlay0:#6e6e6e; --ctp-subtext0:#a5adcb; --ctp-text:#cad3f5;
 --ctp-lavender:#b7bdf8; --ctp-blue:#8aadf4; --ctp-mauve:#c6a0f6;
 --ctp-green:#a6da95; --ctp-red:#ed8796; --ctp-peach:#f5a97f;
 --ctp-yellow:#eed49f; --ctp-teal:#8bd5ca;
+```
+
+These are the default, "Fusion Gray". `data-mam-palette="macchiato"` replaces the greys:
+
+```
+--ctp-base:#24273a; --ctp-mantle:#1e2030; --ctp-crust:#181926;
+--ctp-surface0:#363a4f; --ctp-surface1:#494d64; --ctp-surface2:#5b6078;
+--ctp-overlay0:#6e738d;
 ```
 
 ## Settings (chrome.storage.sync keys + defaults)
@@ -20,7 +28,7 @@ The defaults live in one place, `defaults.js` (`window.__mamDefaults`).
 | key            | default | meaning                                            |
 |----------------|---------|----------------------------------------------------|
 | mamTheme       | true    | apply theme.css                                    |
-| mamPalette     | "macchiato" | or "fusion" (Fusion Gray)                      |
+| mamPalette     | "fusion" | Fusion Gray, or "macchiato". Default until 0.2.3: macchiato; the options page stores only what is changed, so an untouched palette follows the default |
 | mamText        | "catppuccin" | or "white" / "warm"                           |
 | mamHeatmapSide | "right" | "right" = main feed, "left" = sidebar              |
 | mamHeatmap     | true    | render heatmap on /learn                           |
@@ -37,7 +45,7 @@ storage, stamps `document.documentElement`:
 - `data-mam-off` present ⇔ mamTheme false (theme.css gates everything on
   `html:not([data-mam-off])`)
 - `data-mam-hide-xp` present ⇔ mamHideXpFrame true
-- `data-mam-palette="fusion"` / `data-mam-text="white|warm"`, absent for the defaults
+- `data-mam-palette="macchiato"` / `data-mam-text="white|warm"`, absent for the defaults
 
 It also sets `window.__mamSettings` (plain object with the keys above) in the
 content-script world and dispatches `document` CustomEvent `"mam-settings"`
@@ -125,6 +133,8 @@ Card: background var(--ctp-mantle), 1px border var(--ctp-surface0), radius 6px.
     (accent name) or `data-ma-box`
   - `data-ma-text="<palette name>"`: text under 4.5:1, red/green text of the
     site's own (right/wrong), and its greys (`subtext0`)
+  - `data-ma-logo` and `--ma-logo` on the site's logo: its own mask, so that the
+    white background goes
   - `data-ma-header`: the header row of a task card
   - `data-ma-read`, `data-ma-still`: there only while app.js reads and sets colours
   Left alone: pictures, svg, canvas, video, white sheets that are mostly a

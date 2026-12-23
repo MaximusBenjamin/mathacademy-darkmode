@@ -1,7 +1,7 @@
 // Default settings, shared by the content scripts and the options page.
 window.__mamDefaults = {
   mamTheme: true,
-  mamPalette: 'macchiato',
+  mamPalette: 'fusion',
   mamText: 'catppuccin',
   mamHeatmap: true,
   mamHeatmapSide: 'right',
