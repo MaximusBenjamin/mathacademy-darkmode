@@ -15,9 +15,14 @@ MV3 extension, plain JS/CSS, no build step, loaded unpacked. All files at repo r
 
 ## Settings (chrome.storage.sync keys + defaults)
 
+The defaults live in one place, `defaults.js` (`window.__mamDefaults`).
+
 | key            | default | meaning                                            |
 |----------------|---------|----------------------------------------------------|
 | mamTheme       | true    | apply theme.css                                    |
+| mamPalette     | "macchiato" | or "fusion" (Fusion Gray)                      |
+| mamText        | "catppuccin" | or "white" / "warm"                           |
+| mamHeatmapSide | "right" | "right" = main feed, "left" = sidebar              |
 | mamHeatmap     | true    | render heatmap on /learn                           |
 | mamStartDate   | ""      | ISO `yyyy-mm-dd`; stats ignore days before it and earlier cells render unhighlighted — the grid itself always spans the trailing 12 months |
 | mamThLow       | 1       | XP >= this → level 1 cell                          |
@@ -32,6 +37,7 @@ storage, stamps `document.documentElement`:
 - `data-mam-off` present ⇔ mamTheme false (theme.css gates everything on
   `html:not([data-mam-off])`)
 - `data-mam-hide-xp` present ⇔ mamHideXpFrame true
+- `data-mam-palette="fusion"` / `data-mam-text="white|warm"`, absent for the defaults
 
 It also sets `window.__mamSettings` (plain object with the keys above) in the
 content-script world and dispatches `document` CustomEvent `"mam-settings"`
@@ -41,16 +47,29 @@ when absent (dev injection into a bare page) it falls back to defaults +
 
 ## Activity cache (chrome.storage.local)
 
-- `mamActivities`: object keyed by task id →
-  `{ id, pointsAwarded, completed }` where `completed` = epoch ms (LOCAL time —
-  the API's trailing "Z" is bogus and must be stripped before parsing).
-- `mamLastSync`: epoch ms of last successful refresh.
+- `mamHistory:<studentId>`: one account's complete history, an object keyed by
+  task id → `{ id, pointsAwarded, completed }`. `completed` is the site's string,
+  untouched: the account's local time with a bogus trailing "Z". A task's day is
+  its first 10 characters, never converted.
+- `mamReload:<studentId>`: `{ tasks, oldest }`, a full load still under way,
+  saved after every page and removed once the history is saved.
+- `mamAccount`: the account whose history was saved last (first paint if the page
+  does not name one).
+- `mamActivities`: written by 0.2.1 and older (epoch ms, one store for everyone).
+  Never written now; shown until an account's own history is complete.
+- "Clear activity cache" removes all of them.
 
-Incremental sync: page backwards from `new Date().toString()` cursor via
-`GET /api/previous-tasks/{encodeURIComponent(cursor)}` (same-origin,
-`credentials:'include'`, header `X-Client-API-Version: 3`, tasks in `data.tasks`); next cursor = oldest `completed` in page minus 1 ms;
-stop on empty page, on seeing an id already cached, after 3 years, or 200
-pages; 200 ms delay between pages. (Ported from MA Grid, MIT — see LICENSE.)
+The account is `var studentId = N` from the dashboard's inline script, else
+`GET /api/users/current` (`data.user.id`).
+
+Sync: page backwards via `GET /api/previous-tasks/{encodeURIComponent(cursor)}`
+(same-origin, `credentials:'include'`, header `X-Client-API-Version: 3`, tasks in
+`data.tasks`, about 40–60 a page). The site compares the cursor as an exact
+moment but writes times in the account's zone, so the next cursor is aimed at the
+oldest task and moved until the page repeats it (nothing skipped). Stop on no
+unseen task, on a task already saved (incremental sync), after 3 years or 1000
+pages; 200 ms between pages. A failed page saves no history, and nothing is shown
+to the user. (Ported from MA Grid, MIT — see LICENSE.)
 
 ## Heatmap DOM (plain DOM, NO shadow root, so theme.css/heatmap.css apply)
 
@@ -59,10 +78,10 @@ div#mam-heatmap.mam-hm
   .mam-hm__header
     .mam-hm__title            "Activity"
     .mam-hm__refresh          button, "↻"
-  .mam-hm__stats              6 × .mam-hm__stat
+  .mam-hm__stats              7 × .mam-hm__stat (mamStatsShown hides some)
     .mam-hm__stat > .mam-hm__stat-value + .mam-hm__stat-label
-      (Current Streak, Longest Streak, Avg Daily XP, Max Daily XP,
-       This Month XP, Best Month XP — all computed from mamStartDate onward)
+      (Current Streak, Longest Streak, Avg Daily XP, Avg Session XP,
+       Max Daily XP, This Month XP, Best Month XP — from mamStartDate onward)
   .mam-hm__wrap
     .mam-hm__months > .mam-hm__month          (inline grid-column)
     .mam-hm__grid
@@ -76,16 +95,21 @@ div#mam-heatmap.mam-hm
 ```
 
 Mount: on `location.pathname === "/learn"` only, inserted as first child of
-`#incompleteTasks`. Heatmap level colors in heatmap.css:
+`#incompleteTasks`, or after `#courseFrame` in `#sidebar` (mamHeatmapSide
+"left"). Heatmap level colors in heatmap.css, theme on:
 `--mam-l0:var(--ctp-surface0); --mam-l1:#4a5f50; --mam-l2:#74a07a; --mam-l3:var(--ctp-green);`
 Card: background var(--ctp-mantle), 1px border var(--ctp-surface0), radius 6px.
 
 ## Site fixes contract (theme.css)
 
-- Task-type badges: `app.js` stamps `data-ma-type="lesson|review|multistep|assessment"`
+- Task-type badges: `app.js` stamps
+  `data-ma-type="lesson|review|multistep|assessment|diagnostic"`
   on each task card (parent of `.taskHeader`). Type label = the DIRECT-CHILD
   first span: use `.taskHeader > span:first-of-type` (nested XP spans must NOT
   match — this was the dot-misalignment bug).
+- Coloured maths: `app.js` stamps `data-ma-ink="<palette name>"` on dark colours
+  and `data-ma-box` on light highlight boxes, only inside `.mjpage` SVG and on
+  `mjx-mstyle`.
 - League hover popup: `#leagueLevels` needs explicit mantle background.
 - Promotion/demotion arrows: hide `td > img[src*="promotion-arrow"]` /
   `td > img[src*="demotion-arrow"]`; substitute `td:has(> img[src*="promotion-arrow"])::after`

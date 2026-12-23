@@ -7,16 +7,18 @@ and the MA Grid extension with one integrated, configurable package.
 ## Features
 
 - **Full Macchiato theme** — base/mantle surfaces, mauve headings, blue links,
-  themed buttons, progress bars, leaderboard, league popup.
-- **Cleaner task cards** — lock/checkmark images replaced with colored badges;
+  themed buttons, progress bars, leaderboard, league popup. A "Fusion Gray"
+  palette and three text colours are options.
+- **Cleaner task cards** — lock/checkmark images replaced with glyphs;
   task types color-coded (Lesson = blue, Review = green, Multistep = peach,
-  Assessment = mauve) via a colored dot and left-edge accent.
+  Assessment = mauve, Diagnostic = teal) via a colored label and left edge.
 - **Math graphics dark-mode** — invert + hue-rotate + screen-blend so axes/labels
   turn light while curve colors and the page background stay seamless.
 - **Activity heatmap** (ported from [MA Grid](https://github.com/thaske/ma-grid),
   MIT) — Macchiato green levels, streak/XP stats, monthly XP stats, and a
-  **start date** setting so the grid begins when you actually started grinding
-  (continuous streak view instead of a year of empty cells).
+  **start date** setting: stats count from that day and earlier cells stay
+  blank. The grid always shows the last 12 months. Days are the ones Math
+  Academy records, and history is kept separately for each account.
 
 ## Install (Brave/Chrome)
 
@@ -26,8 +28,9 @@ and the MA Grid extension with one integrated, configurable package.
 4. Disable Dark Reader for mathacademy.com and remove/disable MA Grid to avoid
    double-theming.
 
-Settings: extension icon → Options (theme toggle, heatmap toggle, start date,
-level thresholds, hide native weekly XP widget, clear cache).
+Settings: extension icon → Options (theme, palette, text color, heatmap and its
+position, stats shown, start date, level thresholds, hide native weekly XP
+widget, clear cache).
 
 ## Files
 
@@ -35,8 +38,9 @@ level thresholds, hide native weekly XP widget, clear cache).
 |-------------|-------------------------------------------------------------|
 | theme.css   | the whole Macchiato theme (gated on `html:not([data-mam-off])`) |
 | heatmap.css | heatmap card styles                                         |
+| defaults.js | default settings, shared by settings.js and the options page |
 | settings.js | document_start: reads storage, stamps `<html>` attributes   |
-| app.js      | tags task cards with `data-ma-type` for CSS color-coding    |
+| app.js      | tags task cards and coloured maths for theme.css            |
 | heatmap.js  | data sync from `/api/previous-tasks` + grid render          |
 | options.*   | settings UI (`chrome.storage.sync`)                         |
 
