@@ -882,6 +882,67 @@ html:not([data-mam-off]) div.freeFormMathButton {
   border-color: var(--ctp-surface1) !important;
 }
 
+/* Free-form writing area: white in the site's CSS, under text themed light. */
+html:not([data-mam-off]) div.freeFormEditorSurface {
+  background-color: var(--ctp-base) !important;
+  border-color: var(--ctp-surface1) !important;
+  caret-color: var(--ctp-text);
+}
+
+html:not([data-mam-off]) div.freeFormEditorSurface.focused {
+  border-color: var(--ctp-blue) !important;
+}
+
+html:not([data-mam-off]) div.freeFormEditorSurface.disabled {
+  background-color: var(--ctp-mantle) !important;
+}
+
+html:not([data-mam-off]) div.freeFormEditorSurface.isEmpty::before {
+  color: var(--ctp-subtext0) !important;
+}
+
+/* The box around the formula being edited. */
+html:not([data-mam-off]) span.freeFormMathPill.focused,
+html:not([data-mam-off]) span.freeFormMathBlockLine.focused > span.freeFormMathField {
+  border-color: var(--ctp-surface2) !important;
+}
+
+/* Selected prose, and selected maths in any MathQuill field (the site paints
+ * an unfocused selection light grey). */
+html:not([data-mam-off]) div.freeFormEditorSurface::selection,
+html:not([data-mam-off]) div.freeFormEditorSurface ::selection {
+  background: var(--ctp-surface1) !important;
+}
+
+html:not([data-mam-off]) .mq-math-mode .mq-selection.mq-selection,
+html:not([data-mam-off]) .mq-math-mode .mq-selection.mq-selection * {
+  background: var(--ctp-surface1) !important;
+  color: var(--ctp-text) !important;
+  border-color: var(--ctp-text) !important;
+}
+
+/* Floating "+ Row / + Col" popup for matrices. */
+html:not([data-mam-off]) div.freeFormMatrixControls {
+  background: var(--ctp-mantle) !important;
+  border-color: var(--ctp-surface1) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45) !important;
+}
+
+html:not([data-mam-off]) button.freeFormMatrixControlButton {
+  background: var(--ctp-surface0) !important;
+  border-color: var(--ctp-surface1) !important;
+  color: var(--ctp-text) !important;
+}
+
+html:not([data-mam-off]) button.freeFormMatrixControlButton:hover:not(:disabled) {
+  background: var(--ctp-surface1) !important;
+  border-color: var(--ctp-overlay0) !important;
+}
+
+html:not([data-mam-off]) span.freeFormMatrixControlDivider {
+  background: var(--ctp-surface1) !important;
+}
+
 /* Lesson callout blockquotes shipped white / near-white. */
 html:not([data-mam-off]) blockquote,
 html:not([data-mam-off]) div.questionText blockquote {
