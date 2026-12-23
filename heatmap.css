@@ -1,7 +1,7 @@
 /* MathAcademy Macchiato — activity heatmap card.
    Everything scoped under #mam-heatmap. Grid design ported from MA Grid (MIT, (c) 2025 thaske).
-   All --ctp-* uses carry light fallbacks so the card stays legible when the
-   theme is off (html[data-mam-off] → theme.css palette not applied). */
+   All --ctp-* uses carry light fallbacks: with the theme off (html[data-mam-off])
+   theme.css defines no palette, so those are what shows. */
 
 #mam-heatmap {
   /* Level colors: light defaults for theme-off… */
@@ -205,9 +205,9 @@ html:not([data-mam-off]) #mam-heatmap {
   transform: translate(-50%, -100%);
   padding: 4px 8px;
   border-radius: 4px;
-  background: var(--ctp-crust, #2f3137);
-  border: 1px solid var(--ctp-surface1, #2f3137);
-  color: var(--ctp-text, #ffffff);
+  background: var(--ctp-crust, #ffffff);
+  border: 1px solid var(--ctp-surface1, #d8dae1);
+  color: var(--ctp-text, #333333);
   font-size: 11px;
   white-space: nowrap;
   pointer-events: none;

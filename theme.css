@@ -4,7 +4,7 @@
 
 /* ---------------------------------------------------------------- palette */
 
-:root {
+html:not([data-mam-off]) {
   --ctp-base: #24273a;
   --ctp-mantle: #1e2030;
   --ctp-crust: #181926;
@@ -22,9 +22,6 @@
   --ctp-peach: #f5a97f;
   --ctp-yellow: #eed49f;
   --ctp-teal: #8bd5ca;
-}
-
-html:not([data-mam-off]) {
   color-scheme: dark;
 }
 

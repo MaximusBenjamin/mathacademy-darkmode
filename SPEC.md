@@ -2,7 +2,7 @@
 
 MV3 extension, plain JS/CSS, no build step, loaded unpacked. All files at repo root.
 
-## Palette (CSS custom properties, defined once in theme.css `:root`)
+## Palette (CSS custom properties, defined once in theme.css, only while the theme is on)
 
 ```
 --ctp-base:#24273a; --ctp-mantle:#1e2030; --ctp-crust:#181926;

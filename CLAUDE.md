@@ -26,7 +26,8 @@ The user is learning; keep explanations concise and to the point.
 
 - **Gate everything** on `html:not([data-mam-off])` — that attribute is the theme's
   on/off switch. An ungated rule leaks into the user's light mode.
-- **All color flows through the `--ctp-*` vars** defined once in the `:root` block. Never
+- **All color flows through the `--ctp-*` vars** defined once in theme.css's first
+  `html:not([data-mam-off])` block. Never
   hardcode a hex in a rule — a new palette = override the var block only (that's how the
   `[data-mam-palette="fusion"]` variant works). Text tone = `[data-mam-text="white|warm"]`.
 - **CSS can't read text**, so JS stamps attributes for it: `data-ma-type` (app.js),
