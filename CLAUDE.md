@@ -15,7 +15,7 @@ The user is learning; keep explanations concise and to the point.
 
 | file | role |
 |---|---|
-| `theme.css` (~1200 lines) | the whole theme. Every rule gated on `html:not([data-mam-off])`. |
+| `theme.css` (~1100 lines) | the whole theme. Every rule gated on `html:not([data-mam-off])`. |
 | `settings.js` | runs at `document_start`; reads `chrome.storage.sync`, stamps `<html>` attributes (`data-mam-off`, `data-mam-palette`, `data-mam-text`, `data-mam-hide-xp`), injects the bundled Inter `@font-face`, exposes `window.__mamSettings`. |
 | `app.js` | stamps `data-ma-type` on task cards (CSS can't select on label text) so theme.css can color-code task types. |
 | `heatmap.js` / `heatmap.css` | activity heatmap (vanilla port of MA Grid, MIT). |
@@ -40,7 +40,7 @@ The user is learning; keep explanations concise and to the point.
 2. Verify theme.css braces balance.
 3. `git add -A && git commit && git push origin main` — then confirm `local == origin/main`.
 4. Rebuild the Downloads zip and remove the old one:
-   `rm -f ~/Downloads/mathacademy-darkmode-v*.zip && zip -qr ~/Downloads/mathacademy-darkmode-v<X.Y.Z>.zip . -x '.git/*' '.DS_Store'`
+   `rm -f ~/Downloads/mathacademy-darkmode-v*.zip && zip -qr ~/Downloads/mathacademy-darkmode-v<X.Y.Z>.zip manifest.json theme.css heatmap.css settings.js app.js heatmap.js options.html options.js fonts icons LICENSE -x '*.DS_Store'`
 5. The user reloads the unpacked extension in Brave to test.
 
 ## Live verification (test before implementing)
@@ -79,18 +79,13 @@ own rules — don't let math rules leak into it):
 **client-side** (MathJax CHTML, `currentColor`) — it's already themed and needs no fill
 overrides. Don't confuse the two.
 
-## Site facts / API (student = Maximus, id 29594)
+## Site facts / API
 
 - `GET /api/users/current` — `{ user: { id, … } }`.
 - `GET /api/courses/{cid}/students/{sid}/knowledge-graph` — `.topics` is an **object keyed
   by topic id** (not an array), values have `{ id, name, unit, module, … }`.
 - Courses: **136 = Mathematical Foundations III (current)**, 111 = Foundations II, 113 = Foundations I.
 - XP history: `GET /api/previous-tasks/{encodeURIComponent(dateString)}`, cookie auth,
-  paginate backwards; timestamps have a bogus trailing `Z` but are local time.
+  header `X-Client-API-Version: 3`, list in `data.tasks`, paginate backwards; timestamps have a
+  bogus trailing `Z` but are local time.
 - No leaderboard/other-league JSON — that's server-rendered HTML only.
-
-## Note on memory
-
-The user's cross-session auto-memory for this work lives under the *mnist* project's memory
-dir (`~/.claude/projects/-Users-maximus-projects-mnist/memory/mathacademy-macchiato-extension.md`)
-and does **not** auto-load here. This CLAUDE.md is the durable in-repo record.

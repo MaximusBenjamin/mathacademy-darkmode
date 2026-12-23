@@ -130,9 +130,13 @@
     for (var page = 0; page < MAX_PAGES; page++) {
       // ?minumum=200 (their spelling) raises the page size from 25 → ~8x fewer requests.
       var url = '/api/previous-tasks/' + encodeURIComponent(cursor.toString()) + '?minumum=200';
-      var res = await fetch(url, { credentials: 'include' });
+      // The site refuses requests without its API version (426). Fixed on purpose:
+      // the number names the answer format this code reads.
+      var res = await fetch(url, { credentials: 'include', headers: { 'X-Client-API-Version': '3' } });
       if (!res.ok) throw new Error('previous-tasks request failed: ' + res.status);
       var items = await res.json();
+      // New shape: { result, error, data: { tasks: [...] } }. The old one was the bare list.
+      if (items && items.data && Array.isArray(items.data.tasks)) items = items.data.tasks;
       if (!Array.isArray(items)) throw new Error('previous-tasks: expected a JSON array');
       if (items.length === 0) break;
 
@@ -287,7 +291,7 @@
     // Monday-first rows: Monday=1, Wednesday=3, Friday=5.
     [['M', 1], ['W', 3], ['F', 5]].forEach(function (pair) {
       var wd = el('div', 'mam-hm__wday', pair[0]);
-      wd.style.gridRow = String(pair[1] + 1);
+      wd.style.gridRow = String(pair[1]);
       wdays.appendChild(wd);
     });
     var days = el('div', 'mam-hm__days');

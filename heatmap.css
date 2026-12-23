@@ -25,10 +25,10 @@
 
 /* …and the Macchiato ramp when the theme is on. */
 html:not([data-mam-off]) #mam-heatmap {
-  --mam-l0: #363a4f;
+  --mam-l0: var(--ctp-surface0);
   --mam-l1: #4a5f50;
   --mam-l2: #74a07a;
-  --mam-l3: #a6da95;
+  --mam-l3: var(--ctp-green);
 }
 
 #mam-heatmap * {

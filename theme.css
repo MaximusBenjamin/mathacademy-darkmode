@@ -380,7 +380,6 @@ html:not([data-mam-off]) div[id$="-cancelButton"]:hover {
  * card stayed white -> pale text on white. Dark the containers; the exam's math
  * is client-side MathJax CHTML (uses currentColor, already themed) — unlike
  * lessons' server-rendered .mjpage SVG, so no fill override is needed here. */
-html:not([data-mam-off]) #topRibbon,
 html:not([data-mam-off]) #questionAnswerContainer,
 html:not([data-mam-off]) #initialScreen,
 html:not([data-mam-off]) #retryScreen {
@@ -452,11 +451,11 @@ html:not([data-mam-off]) #graph svg > g > polygon[fill="#ffffff"] {
   fill: var(--ctp-base) !important;
 }
 
-html:not([data-mam-off]) #graph [fill="rgb(242, 242, 242)"] { fill: #363a4f !important; }
-html:not([data-mam-off]) #graph [fill="rgb(165, 207, 243)"] { fill: #566081 !important; }
-html:not([data-mam-off]) #graph [fill="rgb(120, 182, 237)"] { fill: #63739e !important; }
-html:not([data-mam-off]) #graph [fill="rgb(74, 158, 232)"]  { fill: #7087ba !important; }
-html:not([data-mam-off]) #graph [fill="rgb(29, 134, 226)"]  { fill: #7d9ad7 !important; }
+html:not([data-mam-off]) #graph [fill="rgb(242, 242, 242)"] { fill: var(--ctp-surface0) !important; }
+html:not([data-mam-off]) #graph [fill="rgb(165, 207, 243)"] { fill: color-mix(in srgb, var(--ctp-blue) 33%, var(--ctp-surface0)) !important; }
+html:not([data-mam-off]) #graph [fill="rgb(120, 182, 237)"] { fill: color-mix(in srgb, var(--ctp-blue) 50%, var(--ctp-surface0)) !important; }
+html:not([data-mam-off]) #graph [fill="rgb(74, 158, 232)"]  { fill: color-mix(in srgb, var(--ctp-blue) 67%, var(--ctp-surface0)) !important; }
+html:not([data-mam-off]) #graph [fill="rgb(29, 134, 226)"]  { fill: color-mix(in srgb, var(--ctp-blue) 83%, var(--ctp-surface0)) !important; }
 html:not([data-mam-off]) #graph [fill="rgb(23, 107, 181)"]  { fill: var(--ctp-blue) !important; }
 
 html:not([data-mam-off]) #graph g.node [stroke="#000000"],
@@ -505,8 +504,8 @@ html:not([data-mam-off]) .stepButton {
 }
 
 html:not([data-mam-off]) .stepButton.visited {
-  background-color: #5c6fa3 !important;
-  border-color: #5c6fa3 !important;
+  background-color: color-mix(in srgb, var(--ctp-blue) 48%, var(--ctp-surface0)) !important;
+  border-color: color-mix(in srgb, var(--ctp-blue) 48%, var(--ctp-surface0)) !important;
 }
 
 html:not([data-mam-off]) .stepButton.current {
@@ -818,17 +817,32 @@ html:not([data-mam-off]) #mathEditorToolbox {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45) !important;
 }
 
-/* Icon sprite has black glyphs: invert to light, screen-blend any white
- * sprite background away (same trick as the lesson graphics). */
+/* Symbol buttons. The site draws each one from its own sprite (near-black glyph
+ * on transparent) over a white button. Keep the site's sprite, drop the white
+ * and invert the button, so the glyph turns light. Border and hover are written
+ * as black because the filter inverts them too. A missing or slow sprite leaves
+ * an empty dark button. */
 html:not([data-mam-off]) div.mathIcon {
-  border-color: transparent !important;
+  background-color: transparent !important;
+  border-color: rgba(0, 0, 0, 0.2) !important;
   border-radius: 4px;
-  filter: invert(1) hue-rotate(180deg);
-  mix-blend-mode: screen;
+  outline: none !important;
+  filter: invert(1);
 }
 
 html:not([data-mam-off]) div.mathIcon:hover {
-  filter: invert(1) hue-rotate(180deg) brightness(1.35);
+  background-color: rgba(0, 0, 0, 0.12) !important;
+  border-color: rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Free-form answers carry the same buttons in a white toolbar. */
+html:not([data-mam-off]) div.freeFormToolbar {
+  background-color: var(--ctp-mantle) !important;
+}
+
+html:not([data-mam-off]) div.freeFormMathButton {
+  background-color: var(--ctp-mantle) !important;
+  border-color: var(--ctp-surface1) !important;
 }
 
 /* Lesson callout blockquotes shipped white / near-white. */
@@ -893,16 +907,14 @@ html:not([data-mam-off]) .questionButtonBar {
 }
 
 html:not([data-mam-off]) .answeredQuestionBar {
-  background-color: #5c6fa3 !important;
+  background-color: color-mix(in srgb, var(--ctp-blue) 48%, var(--ctp-surface0)) !important;
 }
 
 html:not([data-mam-off]) .selectedQuestionBar {
   background-color: var(--ctp-blue) !important;
 }
 
-/* Math toolbox buttons: kill any focus ring / stray border interacting with
- * the invert filter, and theme the alternate button variant. */
-html:not([data-mam-off]) div.mathIcon,
+/* The alternate symbol button variant. */
 html:not([data-mam-off]) .matheditor-btn-span {
   outline: none !important;
 }
@@ -978,164 +990,12 @@ html:not([data-mam-off]) .submitButton.disabledButton {
   color: var(--ctp-overlay0) !important;
 }
 
-/* ------------------------- math toolbox: glyphs instead of the sprite */
-
-/* The icon sprite has the site's blue grid lines baked into the image, which
- * invert+hue-rotate turned into cyan rings. Drop the sprite entirely. */
-html:not([data-mam-off]) div.mathIcon {
-  background-image: none !important;
-  filter: none !important;
-  mix-blend-mode: normal !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  color: var(--ctp-text) !important;
-  font-size: 13px;
-  line-height: 1;
-  border: 1px solid var(--ctp-surface1) !important;
-  border-radius: 4px;
-}
-
-html:not([data-mam-off]) div.mathIcon:hover {
-  background-color: var(--ctp-surface0) !important;
-  border-color: var(--ctp-overlay0) !important;
-  filter: none !important;
-}
-
-html:not([data-mam-off]) div.fracIcon::before  { content: "\25A1\2044\25A1"; font-size: 11px; }
-html:not([data-mam-off]) div.sqrIcon::before   { content: "\25A1\00B2"; }
-html:not([data-mam-off]) div.expIcon::before   { content: "\25A1\207F"; }
-html:not([data-mam-off]) div.subIcon::before   { content: "\25A1\2099"; }
-html:not([data-mam-off]) div.sqrtIcon::before  { content: "\221A\25A1"; }
-html:not([data-mam-off]) div.cbrtIcon::before  { content: "\221B\25A1"; }
-html:not([data-mam-off]) div.nrtIcon::before   { content: "\207F\221A\25A1"; font-size: 11px; }
-html:not([data-mam-off]) div.absIcon::before   { content: "|\25A1|"; }
-html:not([data-mam-off]) div.gtIcon::before    { content: ">"; }
-html:not([data-mam-off]) div.ltIcon::before    { content: "<"; }
-html:not([data-mam-off]) div.gteIcon::before   { content: "\2265"; }
-html:not([data-mam-off]) div.lteIcon::before   { content: "\2264"; }
-html:not([data-mam-off]) div.neIcon::before    { content: "\2260"; }
-html:not([data-mam-off]) div.pmIcon::before    { content: "\00B1"; }
-html:not([data-mam-off]) div.timesIcon::before { content: "\00D7"; }
-html:not([data-mam-off]) div.cdotIcon::before  { content: "\00B7"; }
-html:not([data-mam-off]) div.divIcon::before   { content: "\00F7"; }
-html:not([data-mam-off]) div.cupIcon::before   { content: "\222A"; }
-html:not([data-mam-off]) div.capIcon::before   { content: "\2229"; }
-html:not([data-mam-off]) div.nullIcon::before  { content: "\2205"; }
-html:not([data-mam-off]) div.inftyIcon::before { content: "\221E"; }
-html:not([data-mam-off]) div.andIcon::before   { content: "\2227"; }
-html:not([data-mam-off]) div.orIcon::before    { content: "\2228"; }
-html:not([data-mam-off]) div.eIcon::before     { content: "e"; font-style: italic; }
-html:not([data-mam-off]) div.piIcon::before    { content: "\03C0"; }
-
 /* The site's JS positions the toolbox via inline left/top, which only work
  * when the element is absolutely positioned — force it so the toolbox opens
  * next to the focused input instead of falling to the bottom of the page. */
 html:not([data-mam-off]) #mathEditorToolbox {
   position: absolute !important;
 }
-
-/* Bigger, serif math glyphs so ∞, fractions etc. read properly. */
-html:not([data-mam-off]) div.mathIcon {
-  font-family: "Times New Roman", Symbola, serif !important;
-  font-size: 16px;
-}
-
-html:not([data-mam-off]) div.fracIcon::before,
-html:not([data-mam-off]) div.nrtIcon::before {
-  font-size: 12px;
-}
-
-html:not([data-mam-off]) div.inftyIcon::before,
-html:not([data-mam-off]) div.pmIcon::before,
-html:not([data-mam-off]) div.timesIcon::before,
-html:not([data-mam-off]) div.divIcon::before {
-  font-size: 18px;
-}
-
-/* Fraction icon: stacked box-over-bar-over-box like the original, not "a/b". */
-html:not([data-mam-off]) div.fracIcon {
-  flex-direction: column !important;
-}
-
-html:not([data-mam-off]) div.fracIcon::before {
-  content: "\25A1";
-  font-size: 9px;
-  line-height: 1.1;
-}
-
-html:not([data-mam-off]) div.fracIcon::after {
-  content: "\25A1";
-  font-size: 9px;
-  line-height: 1.1;
-  border-top: 1px solid currentColor;
-  padding-top: 1px;
-}
-
-/* ---- toolbox icons v2: original sprite artwork, recolored ------------- */
-/* Overrides the glyph experiment above. The sprite (black icons on white,
- * blue grid lines between tiles) is rendered on a ::before layer so only IT
- * gets invert+screen (borders/hover on the button stay unfiltered), inset
- * 1px with shifted positions to crop the blue grid-line bleed. */
-
-html:not([data-mam-off]) div.mathIcon {
-  position: relative !important;
-  background-image: none !important;
-  border: 1px solid var(--ctp-surface1) !important;
-  border-radius: 4px;
-  filter: none !important;
-  mix-blend-mode: normal !important;
-}
-
-html:not([data-mam-off]) div.mathIcon:hover {
-  background-color: var(--ctp-surface0) !important;
-  border-color: var(--ctp-overlay0) !important;
-}
-
-html:not([data-mam-off]) div.mathIcon::after {
-  content: none !important;
-}
-
-html:not([data-mam-off]) div.mathIcon::before {
-  content: "" !important;
-  position: absolute;
-  top: 1px; left: 1px;
-  width: 37px; height: 25px;
-  border: none !important;
-  padding: 0 !important;
-  background-image: url('https://mathacademy.com/img/math-icons.png');
-  background-repeat: no-repeat;
-  filter: invert(1) hue-rotate(180deg);
-  mix-blend-mode: screen;
-  font-size: 0;
-}
-
-html:not([data-mam-off]) div.fracIcon  { flex-direction: row !important; }
-html:not([data-mam-off]) div.fracIcon::before  { background-position: -2px -2px; }
-html:not([data-mam-off]) div.sqrIcon::before   { background-position: -44px -2px; }
-html:not([data-mam-off]) div.expIcon::before   { background-position: -86px -2px; }
-html:not([data-mam-off]) div.subIcon::before   { background-position: -128px -2px; }
-html:not([data-mam-off]) div.sqrtIcon::before  { background-position: -2px -32px; }
-html:not([data-mam-off]) div.cbrtIcon::before  { background-position: -44px -32px; }
-html:not([data-mam-off]) div.nrtIcon::before   { background-position: -86px -32px; }
-html:not([data-mam-off]) div.absIcon::before   { background-position: -128px -32px; }
-html:not([data-mam-off]) div.gtIcon::before    { background-position: -2px -62px; }
-html:not([data-mam-off]) div.ltIcon::before    { background-position: -44px -62px; }
-html:not([data-mam-off]) div.gteIcon::before   { background-position: -86px -62px; }
-html:not([data-mam-off]) div.lteIcon::before   { background-position: -128px -62px; }
-html:not([data-mam-off]) div.neIcon::before    { background-position: -2px -92px; }
-html:not([data-mam-off]) div.pmIcon::before    { background-position: -44px -92px; }
-html:not([data-mam-off]) div.timesIcon::before { background-position: -86px -92px; }
-html:not([data-mam-off]) div.cdotIcon::before  { background-position: -128px -92px; }
-html:not([data-mam-off]) div.divIcon::before   { background-position: -170px -92px; }
-html:not([data-mam-off]) div.cupIcon::before   { background-position: -2px -122px; }
-html:not([data-mam-off]) div.capIcon::before   { background-position: -44px -122px; }
-html:not([data-mam-off]) div.nullIcon::before  { background-position: -86px -122px; }
-html:not([data-mam-off]) div.inftyIcon::before { background-position: -128px -122px; }
-html:not([data-mam-off]) div.andIcon::before   { background-position: -2px -152px; }
-html:not([data-mam-off]) div.orIcon::before    { background-position: -44px -152px; }
-html:not([data-mam-off]) div.eIcon::before     { background-position: -2px -182px; }
-html:not([data-mam-off]) div.piIcon::before    { background-position: -44px -182px; }
 
 /* ------------------------------------------- lesson data tables */
 
