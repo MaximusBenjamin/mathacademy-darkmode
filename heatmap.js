@@ -599,15 +599,25 @@
   }
 
   // Where the card mounts, per the mamHeatmapSide setting:
-  //   'right' → top of the task feed (#incompleteTasks), the default.
-  //   'left'  → into the sidebar (#sidebar), right after the course-progress
+  //   'right' → top of the task feed, the default.
+  //   'left'  → into the sidebar, right after the course-progress
   //             box (#courseFrame) — MA Grid's "sidebar" placement. The card's
   //             max-width:100% lets it shrink to the ~350px column; the grid
   //             wrap keeps full-size cells and scrolls horizontally.
+  // Both columns lost their names (#sidebar, #incompleteTasks) in December 2026;
+  // what they hold and what comes before them did not.
   function anchorFor(side) {
-    return side === 'left'
-      ? document.getElementById('sidebar')
-      : document.getElementById('incompleteTasks');
+    if (side === 'left') {
+      var course = document.getElementById('courseFrame');
+      return document.getElementById('sidebar') || (course && course.parentElement);
+    }
+    var feed = document.getElementById('incompleteTasks');
+    if (feed) return feed;
+    var card = document.querySelector('div[id^="task-"]:not(.taskCompleted, #taskAnswersFrame *)');
+    if (card) return card.parentElement;
+    // Nothing to do: the empty feed follows this frame.
+    var before = document.getElementById('taskAnswersFrame');
+    return before && before.nextElementSibling;
   }
 
   function sideOf(s) {
@@ -665,7 +675,7 @@
     tryMount();
     if (root) return;
 
-    // Anchor (#incompleteTasks or #sidebar) not in the DOM yet: watch (bounded).
+    // Anchor (feed or sidebar) not in the DOM yet: watch (bounded).
     var observer = new MutationObserver(function () {
       if (anchorFor(sideOf())) {
         tryMount();

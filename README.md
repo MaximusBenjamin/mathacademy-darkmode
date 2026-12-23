@@ -40,7 +40,8 @@ widget, clear cache).
 | heatmap.css | heatmap card styles                                         |
 | defaults.js | default settings, shared by settings.js and the options page |
 | settings.js | document_start: reads storage, stamps `<html>` attributes   |
-| app.js      | tags task cards and coloured maths for theme.css            |
+| app.js      | marks light surfaces, hard to read text, task cards and coloured maths for theme.css |
+| test/       | `node test/run.js`: the extension on saved pages in a headless browser |
 | heatmap.js  | data sync from `/api/previous-tasks` + grid render          |
 | options.*   | settings UI (`chrome.storage.sync`)                         |
 

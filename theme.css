@@ -22,6 +22,9 @@ html:not([data-mam-off]) {
   --ctp-peach: #f5a97f;
   --ctp-yellow: #eed49f;
   --ctp-teal: #8bd5ca;
+  /* Not in any palette: for text on a colour of the site's that stays. */
+  --ctp-white: #ffffff;
+  --ctp-black: #000000;
   color-scheme: dark;
 }
 
@@ -64,6 +67,7 @@ html:not([data-mam-off]) #topRibbon,
 html:not([data-mam-off]) #coursesMenu,
 html:not([data-mam-off]) #userMenu,
 html:not([data-mam-off]) .headerMenuItem,
+html:not([data-mam-off]) #userMenu > div,
 html:not([data-mam-off]) #mainContainer,
 html:not([data-mam-off]) #taskFrame,
 html:not([data-mam-off]) #steps {
@@ -85,7 +89,9 @@ html:not([data-mam-off]) #userHeader {
 
 html:not([data-mam-off]) #coursePercentComplete,
 html:not([data-mam-off]) #dailyGoalProgressBarFrame,
-html:not([data-mam-off]) .sequenceCoursePercentComplete {
+html:not([data-mam-off]) .sequenceCoursePercentComplete,
+html:not([data-mam-off]) #courseProgress > div,
+html:not([data-mam-off]) [id^="sequenceCoursePercentComplete-"] {
   background-color: var(--ctp-surface0) !important;
 }
 
@@ -95,16 +101,18 @@ html:not([data-mam-off]) td.leaderboardUserCurrent {
 
 /* ------------------------------------------------------------------- text */
 
-html:not([data-mam-off]) body,
-html:not([data-mam-off]) div,
-html:not([data-mam-off]) span,
-html:not([data-mam-off]) td,
-html:not([data-mam-off]) p,
-html:not([data-mam-off]) li,
-html:not([data-mam-off]) h1,
-html:not([data-mam-off]) h2,
-html:not([data-mam-off]) h3,
-html:not([data-mam-off]) h4 {
+/* app.js sets data-ma-read for a moment to read the site's own colour. :where()
+ * keeps the rule as weak as it was. */
+html:not([data-mam-off]) body:where(:not([data-ma-read])),
+html:not([data-mam-off]) div:where(:not([data-ma-read])),
+html:not([data-mam-off]) span:where(:not([data-ma-read])),
+html:not([data-mam-off]) td:where(:not([data-ma-read])),
+html:not([data-mam-off]) p:where(:not([data-ma-read])),
+html:not([data-mam-off]) li:where(:not([data-ma-read])),
+html:not([data-mam-off]) h1:where(:not([data-ma-read])),
+html:not([data-mam-off]) h2:where(:not([data-ma-read])),
+html:not([data-mam-off]) h3:where(:not([data-ma-read])),
+html:not([data-mam-off]) h4:where(:not([data-ma-read])) {
   color: var(--ctp-text) !important;
 }
 
@@ -130,7 +138,11 @@ html:not([data-mam-off]) div.taskDate {
 html:not([data-mam-off]) .coursesMenu-categoryHeader,
 html:not([data-mam-off]) #courseNameLink,
 html:not([data-mam-off]) #totalXP,
-html:not([data-mam-off]) #thisWeekTotalXP {
+html:not([data-mam-off]) #thisWeekTotalXP,
+html:not([data-mam-off]) #coursesMenu-coursesTable td > div:is(:first-child, [style*="margin-top"]),
+html:not([data-mam-off]) #courseName > a,
+html:not([data-mam-off]) #overallXPFrame > div:last-child,
+html:not([data-mam-off]) #weeklyActivityFrame > div:nth-child(2) {
   color: var(--ctp-mauve) !important;
 }
 
@@ -158,7 +170,9 @@ html:not([data-mam-off]) div[id$="-closeButton"] {
 /* -------------------------------------------------------- accents & state */
 
 html:not([data-mam-off]) #dailyGoalProgressBar,
-html:not([data-mam-off]) .dayActivity {
+html:not([data-mam-off]) .dayActivity,
+html:not([data-mam-off]) #dailyGoalProgressBarFrame > div,
+html:not([data-mam-off]) #weeklyActivityFrame div[id^="day"] {
   background-color: var(--ctp-yellow) !important;
 }
 
@@ -189,7 +203,8 @@ html:not([data-mam-off]) img.logo {
 
 html:not([data-mam-off]) .taskUnlocked,
 html:not([data-mam-off]) .taskCompleted,
-html:not([data-mam-off]) .taskLocked {
+html:not([data-mam-off]) .taskLocked,
+html:not([data-mam-off]) div:where([id^="task-"]:has(> div[id^="taskName-"])) {
   background-color: var(--ctp-mantle) !important;
   border: 1px solid var(--ctp-surface0) !important;
   border-left-width: 4px !important;
@@ -201,7 +216,7 @@ html:not([data-mam-off]) .taskTopicLink {
   color: var(--ctp-text) !important;
 }
 
-html:not([data-mam-off]) .taskHeader img {
+html:not([data-mam-off]) :is(.taskHeader, [data-ma-header]) img {
   display: none !important;
 }
 
@@ -228,23 +243,23 @@ html:not([data-mam-off]) [data-ma-type="diagnostic"] {
 
 /* ------------------------------------------------ site fixes: type badges */
 
-html:not([data-mam-off]) [data-ma-type="lesson"] .taskHeader > span:first-of-type {
+html:not([data-mam-off]) [data-ma-type="lesson"] :is(.taskHeader, [data-ma-header]) > span:first-of-type {
   color: var(--ctp-blue) !important;
 }
 
-html:not([data-mam-off]) [data-ma-type="review"] .taskHeader > span:first-of-type {
+html:not([data-mam-off]) [data-ma-type="review"] :is(.taskHeader, [data-ma-header]) > span:first-of-type {
   color: var(--ctp-green) !important;
 }
 
-html:not([data-mam-off]) [data-ma-type="multistep"] .taskHeader > span:first-of-type {
+html:not([data-mam-off]) [data-ma-type="multistep"] :is(.taskHeader, [data-ma-header]) > span:first-of-type {
   color: var(--ctp-peach) !important;
 }
 
-html:not([data-mam-off]) [data-ma-type="assessment"] .taskHeader > span:first-of-type {
+html:not([data-mam-off]) [data-ma-type="assessment"] :is(.taskHeader, [data-ma-header]) > span:first-of-type {
   color: var(--ctp-mauve) !important;
 }
 
-html:not([data-mam-off]) [data-ma-type="diagnostic"] .taskHeader > span:first-of-type {
+html:not([data-mam-off]) [data-ma-type="diagnostic"] :is(.taskHeader, [data-ma-header]) > span:first-of-type {
   color: var(--ctp-teal) !important;
 }
 
@@ -252,12 +267,12 @@ html:not([data-mam-off]) [data-ma-type="diagnostic"] .taskHeader > span:first-of
 
 /* The checkmark imgs are display:none above but stay in the DOM, so the
  * adjacent-sibling combinator still selects the following span. */
-html:not([data-mam-off]) .taskHeader img[src*="green-checkmark"] + span::after {
+html:not([data-mam-off]) :is(.taskHeader, [data-ma-header]) img[src*="green-checkmark"] + span::after {
   content: " \2713";
   color: var(--ctp-green);
 }
 
-html:not([data-mam-off]) .taskHeader img[src*="gray-checkmark"] + span::after {
+html:not([data-mam-off]) :is(.taskHeader, [data-ma-header]) img[src*="gray-checkmark"] + span::after {
   content: " \2713";
   color: var(--ctp-overlay0);
 }
@@ -361,10 +376,12 @@ html:not([data-mam-off]) #estimatedCompletionDetails td {
  * "unstarted" cell and a light-grey 1px track border. The blue ramp reads fine
  * on dark, but on a 4px bar the light border + white cell dominate and the bar
  * looks like an empty white outline. Tone just those two; keep the ramp. */
-html:not([data-mam-off]) .courseUnitProgressBar {
+html:not([data-mam-off]) .courseUnitProgressBar,
+html:not([data-mam-off]) [id^="sequenceCourseUnits-"] table {
   border-color: var(--ctp-surface1) !important;
 }
-html:not([data-mam-off]) .courseUnitProgressBar td[style*="background-color: white"] {
+html:not([data-mam-off]) .courseUnitProgressBar td[style*="background-color: white"],
+html:not([data-mam-off]) [id^="sequenceCourseUnits-"] td:is([style*="background-color: white"], [style*="rgb(255, 255, 255)"]) {
   background-color: var(--ctp-surface0) !important;
 }
 
@@ -431,7 +448,9 @@ html:not([data-mam-off]) #leaderboardTableFrame {
   border-color: var(--ctp-surface0) !important;
 }
 
-html:not([data-mam-off]) .yAxisGridLine {
+html:not([data-mam-off]) .yAxisGridLine,
+html:not([data-mam-off]) #weeklyActivityFrame div:has(> div[id^="day"]),
+html:not([data-mam-off]) #weeklyActivityFrame div:has(> div[id^="day"]) > div {
   border-color: var(--ctp-surface2) !important;
 }
 
@@ -522,7 +541,8 @@ html:not([data-mam-off]) img.prerequisiteCheckmark {
   display: none !important;
 }
 
-html:not([data-mam-off]) .taskPrerequisite::before {
+html:not([data-mam-off]) .taskPrerequisite::before,
+html:not([data-mam-off]) div:not(.taskPrerequisite):has(> img.prerequisiteCheckmark)::before {
   content: "\2713\00A0\00A0";
   color: var(--ctp-green);
   font-weight: bold;
@@ -612,6 +632,8 @@ html:not([data-mam-off]) #leagueLevels {
 
 /* Bold "current pace" row in the pace popup + sidebar date: mauve accent. */
 html:not([data-mam-off]) #estimatedCompletionDetails td[style*="bold"],
+html:not([data-mam-off]) td.estimatedCompletion[style*="bold"],
+html:not([data-mam-off]) td[style*="bold"]:has(+ td.estimatedCompletion),
 html:not([data-mam-off]) #estimatedCompletion span {
   color: var(--ctp-mauve) !important;
 }
@@ -619,13 +641,14 @@ html:not([data-mam-off]) #estimatedCompletion span {
 /* Flex the task header: whitespace text nodes (left by the hidden lock img)
  * are not rendered as flex items, so the type label aligns exactly with the
  * task title below; XP pins to the right edge. */
-html:not([data-mam-off]) .taskHeader {
+html:not([data-mam-off]) :is(.taskHeader, [data-ma-header]) {
   display: flex !important;
   align-items: center !important;
 }
 
 html:not([data-mam-off]) .taskHeader .taskPointsUnlocked,
-html:not([data-mam-off]) .taskHeader .taskPointsLocked {
+html:not([data-mam-off]) .taskHeader .taskPointsLocked,
+html:not([data-mam-off]) [data-ma-header] > div:last-child {
   margin-left: auto !important;
 }
 
@@ -744,15 +767,15 @@ html:not([data-mam-off]) mstyle[mathbackground="gainsboro" i] {
  * to .mjpage so the mastery-map graph and other SVGs are untouched. The site's
  * red #FF0000, blue #0000FF and green #008000 are all under 4.5:1 here, so they
  * take the palette accents. */
-html:not([data-mam-off]) .mjpage [fill="red"] {
+html:not([data-mam-off]) .mjpage:where(:not([data-ma-text="crust"], [data-ma-text="black"])) [fill="red"] {
   fill: var(--ctp-red) !important;
 }
 
-html:not([data-mam-off]) .mjpage [fill="blue"] {
+html:not([data-mam-off]) .mjpage:where(:not([data-ma-text="crust"], [data-ma-text="black"])) [fill="blue"] {
   fill: var(--ctp-blue) !important;
 }
 
-html:not([data-mam-off]) .mjpage [fill="green"] {
+html:not([data-mam-off]) .mjpage:where(:not([data-ma-text="crust"], [data-ma-text="black"])) [fill="green"] {
   fill: var(--ctp-green) !important;
 }
 
@@ -762,15 +785,16 @@ html:not([data-mam-off]) .mjpage [fill="green"] {
  * emphasis (alongside the red/blue component colours), so give them a distinct
  * gold rather than the plain body colour, which would blend into the prose. Yellow
  * over peach: peach is too close to the lesson red. Scoped to .mjpage (the #graph
- * mastery map has its own black-text rule). */
-html:not([data-mam-off]) .mjpage [fill="black"] {
+ * mastery map has its own black-text rule). On a box that stays light (data-ma-text
+ * crust or black, from app.js) the author's colours are kept, here and above. */
+html:not([data-mam-off]) .mjpage:where(:not([data-ma-text="crust"], [data-ma-text="black"])) [fill="black"] {
   fill: var(--ctp-yellow) !important;
 }
 
 /* Worked-example highlight boxes (\bbox) render as an SVG <rect fill="lightgray">
  * behind the emphasized glyph — a bright box on the dark page. surface0 still
  * reads as a highlight and keeps every accent at 4.5:1 or better on it. */
-html:not([data-mam-off]) .mjpage rect[fill="lightgray"] {
+html:not([data-mam-off]) .mjpage:where(:not([data-ma-text="crust"], [data-ma-text="black"])) rect[fill="lightgray"] {
   fill: var(--ctp-surface0) !important;
 }
 
@@ -1179,4 +1203,66 @@ html:not([data-mam-off]) .calcw[data-skin="edu-square"] .calcw__key--num {
     font-weight: 600 !important;
     --calc-key-fg: var(--ctp-text) !important;
     color: var(--ctp-text) !important;
+}
+
+/* -------------------------------------------- marks set by app.js */
+
+/* The site gives most classes and ids numbers that change with its releases, so
+ * app.js finds near-white surfaces, light lines and hard to read text by how
+ * they look and marks them (see SPEC.md). These rules only add colours.
+ * :not(#ma#ma) matches everything; it makes them stronger than any rule above
+ * and than the site's own id rules. */
+html:not([data-mam-off]) [data-ma-bg="card"]:not(#ma#ma) {
+  background-color: var(--ctp-mantle) !important;
+}
+
+html:not([data-mam-off]) [data-ma-bg="raised"]:not(#ma#ma) {
+  background-color: var(--ctp-surface0) !important;
+}
+
+/* A small button that is only a picture, dark on white. */
+html:not([data-mam-off]) [data-ma-bg="icon"]:not(#ma#ma) {
+  background-color: transparent !important;
+  filter: invert(1) hue-rotate(180deg) !important;
+}
+
+/* A graph in dark ink on a card that is dark now. */
+html:not([data-mam-off]) [data-ma-bg="paper"]:not(#ma#ma) {
+  background-color: var(--ctp-white) !important;
+}
+
+html:not([data-mam-off]) [data-ma-line="soft"]:not(#ma#ma) {
+  border-color: var(--ctp-surface0) !important;
+}
+
+html:not([data-mam-off]) [data-ma-bg="raised"][data-ma-line="soft"]:not(#ma#ma) {
+  border-color: var(--ctp-surface1) !important;
+}
+
+/* Dark lines, which would vanish. */
+html:not([data-mam-off]) [data-ma-line="strong"]:not(#ma#ma) {
+  border-color: var(--ctp-overlay0) !important;
+}
+
+html:not([data-mam-off]) [data-ma-shadow]:not(#ma#ma) {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45) !important;
+}
+
+html:not([data-mam-off]) [data-ma-text="text"]:not(#ma#ma) { color: var(--ctp-text) !important; }
+html:not([data-mam-off]) [data-ma-text="subtext0"]:not(#ma#ma) { color: var(--ctp-subtext0) !important; }
+html:not([data-mam-off]) [data-ma-text="crust"]:not(#ma#ma) { color: var(--ctp-crust) !important; }
+html:not([data-mam-off]) [data-ma-text="white"]:not(#ma#ma) { color: var(--ctp-white) !important; }
+html:not([data-mam-off]) [data-ma-text="black"]:not(#ma#ma) { color: var(--ctp-black) !important; }
+html:not([data-mam-off]) [data-ma-text="red"]:not(#ma#ma) { color: var(--ctp-red) !important; }
+html:not([data-mam-off]) [data-ma-text="peach"]:not(#ma#ma) { color: var(--ctp-peach) !important; }
+html:not([data-mam-off]) [data-ma-text="yellow"]:not(#ma#ma) { color: var(--ctp-yellow) !important; }
+html:not([data-mam-off]) [data-ma-text="green"]:not(#ma#ma) { color: var(--ctp-green) !important; }
+html:not([data-mam-off]) [data-ma-text="teal"]:not(#ma#ma) { color: var(--ctp-teal) !important; }
+html:not([data-mam-off]) [data-ma-text="blue"]:not(#ma#ma) { color: var(--ctp-blue) !important; }
+html:not([data-mam-off]) [data-ma-text="mauve"]:not(#ma#ma) { color: var(--ctp-mauve) !important; }
+
+/* While app.js reads and sets colours. */
+html:not([data-mam-off]) [data-ma-still],
+html:not([data-mam-off]) [data-ma-read] {
+  transition: none !important;
 }

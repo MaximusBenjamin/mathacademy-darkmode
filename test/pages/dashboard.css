@@ -1,0 +1,175 @@
+/* Colours and boxes of the live dashboard on 2026-12-23, only the rules this page uses. */
+body, html { margin: 0px; padding: 0px; }
+body, p, td, th, input, select, option { font-size: 15px; color: rgb(64, 64, 64); }
+input { padding-left: 6px; }
+a { color: rgb(5, 119, 199); }
+a:hover { color: rgb(5, 119, 199); }
+div#i1131 { position: fixed; top: 0px; height: 50px; width: 100%; opacity: 1; z-index: 10; background: rgb(255, 255, 255); border-bottom: 1px solid rgb(224, 224, 224); }
+img.logo { display: block; margin-top: 6px; width: auto; height: auto; }
+div#wrap { position: relative; width: 1080px; margin: 0px auto; padding-left: 20px; padding-right: 20px; }
+div#i1128 { position: fixed; top: 0px; z-index: 10; }
+div#i465 { position: relative; font-size: 14px; left: 45px; top: 2px; }
+a.c514 { color: rgb(164, 164, 164); font-size: 14px; margin-right: 40px; padding: 15px 10px 14px; }
+a.c514:hover { color: rgb(5, 119, 199); }
+a#i241 { cursor: default; }
+div#i1206 { margin-top: -8px; margin-right: 15px; background-color: rgb(245, 245, 245); font-size: 15px; height: 38px; width: 38px; text-align: center; line-height: 38px; border-radius: 19px; cursor: default; }
+div#userMenu { position: absolute; right: 5px; top: 30px; padding-top: 10px; padding-bottom: 10px; visibility: hidden; z-index: 1000; background: rgb(255, 255, 255); border: 1px solid rgb(224, 224, 224); box-shadow: rgba(0, 0, 0, 0.075) 0px 1px 1px, rgba(0, 0, 0, 0.075) 0px 2px 2px, rgba(0, 0, 0, 0.075) 0px 4px 4px, rgba(0, 0, 0, 0.075) 0px 8px 8px, rgba(0, 0, 0, 0.075) 0px 16px 16px; }
+div#i1207 { padding: 10px 80px 15px 20px; border-bottom: 1px solid rgb(232, 232, 232); }
+div#i1208 { font-size: 15px; font-weight: 700; color: rgb(64, 64, 64); }
+div#i1209 { margin-top: 3px; font-size: 15px; color: rgb(148, 148, 148); }
+div#coursesMenu { position: absolute; visibility: hidden; left: 0px; top: 45px; border: 1px solid rgb(224, 224, 224); padding: 20px; width: fit-content; height: fit-content; background: rgb(255, 255, 255); z-index: 1000; box-shadow: rgba(0, 0, 0, 0.075) 0px 1px 1px, rgba(0, 0, 0, 0.075) 0px 2px 2px, rgba(0, 0, 0, 0.075) 0px 4px 4px, rgba(0, 0, 0, 0.075) 0px 8px 8px, rgba(0, 0, 0, 0.075) 0px 16px 16px; }
+div.c277 { width: 240px; font-size: 17px; font-weight: 700; color: rgb(30, 25, 78); margin-bottom: 10px; }
+td.c278 { padding-top: 10px; font-size: 15px; }
+div.c281 { margin-top: 16px; margin-bottom: 8px; color: rgb(148, 148, 148); }
+div.c280 { margin-bottom: 8px; }
+span#i243 { font-size: 15px; color: rgb(148, 148, 148); }
+div.c516 { padding: 10px 120px 10px 35px; font-size: 15px; background: rgb(255, 255, 255); color: rgb(64, 64, 64); cursor: pointer; }
+div.c516:hover { background: rgb(242, 242, 242); }
+div#i1129 { position: absolute; right: 0px; top: 15px; color: rgb(64, 64, 64); }
+div#content { position: relative; top: 70px; }
+.button { padding: 6px 15px; border-radius: 3px; text-align: center; font-size: 12px; font-weight: 400; background: rgb(5, 119, 199); color: rgb(255, 255, 255); cursor: pointer; }
+.button:hover, a.button:hover { opacity: 0.9; color: rgb(255, 255, 255); }
+body { background-color: rgb(255, 255, 255); }
+a#i635 { color: rgb(5, 119, 199); border-bottom: 3px solid rgb(5, 119, 199); }
+div#i191 { width: 1000px; }
+div#i1023 { float: left; top: 80px; width: 350px; }
+#overallXPFrame { margin-bottom: 20px; border-bottom: 1px solid rgb(224, 224, 224); width: 350px; }
+#i1231 { font-size: 14px; text-align: center; color: rgb(148, 148, 148); margin-top: 20px; }
+#i1139 { margin-top: 5px; margin-bottom: 20px; color: rgb(30, 25, 78); font-size: 24px; font-weight: 700; text-align: center; }
+#i1125 { font-size: 14px; text-align: center; color: rgb(148, 148, 148); margin-top: 20px; }
+#i1118 { font-size: 14px; text-align: center; color: rgb(148, 148, 148); margin-top: 10px; }
+#i1119 { margin-top: 5px; margin-bottom: 20px; color: rgb(30, 25, 78); font-size: 16px; font-weight: 700; text-align: center; }
+div#taskAnswersFrame, div#i531 { margin-left: 390px; margin-top: 9px; width: 750px; }
+div#i166 { margin-left: 390px; margin-top: 9px; width: 750px; padding-bottom: 30px; }
+div.c223 { margin-top: 45px; margin-bottom: 20px; font-size: 16px; color: rgb(148, 148, 148); text-align: center; }
+div#courseFrame { width: 350px; padding: 0px; }
+div#courseHeader { padding: 0px; }
+td#courseName { width: 260px; padding-top: 30px; padding-left: 15px; padding-bottom: 30px; }
+a#i232 { font-weight: 700; font-size: 15px; text-align: center; color: rgb(30, 25, 78); }
+div#estimatedCompletion { border-top: 1px solid rgb(224, 224, 224); padding-left: 15px; padding-top: 25px; padding-bottom: 25px; color: gray; cursor: default; }
+div.sidebarFrame { margin-bottom: 20px; border: 1px solid rgb(224, 224, 224); border-radius: 3px; width: 350px; background-color: rgb(255, 255, 255); }
+div#i233 { font-size: 15px; font-weight: 400; color: rgb(64, 64, 64); cursor: pointer; text-align: center; width: 56px; height: 56px; border-radius: 28px; line-height: 56px; background: rgb(240, 241, 242); }
+div#dailyGoalFrame { position: relative; height: 77px; }
+table#i274 { margin-left: 15px; margin-top: 15px; width: 320px; height: 20px; }
+td#dailyGoalProgressBarFrame { background: rgb(240, 241, 242); height: 20px; border-radius: 2px; width: 100%; }
+div#i272 { background-color: rgb(254, 212, 10); height: 20px; border-radius: 2px; }
+td#i271 { font-size: 14px; color: gray; height: 20px; padding-left: 7px; }
+div#weeklyActivityFrame { padding-top: 10px; height: 275px; border-top: 1px solid rgb(224, 224, 224); }
+div#leaderboardFrame { position: relative; padding-bottom: 15px; padding-left: 0px; }
+div#leaderboardHeader { margin-top: 15px; text-align: center; }
+div#leaderboardHeaderContentFrame { margin: auto 0px; display: inline-block; width: fit-content; }
+div#i626 { height: 20px; width: 20px; border-radius: 10px; }
+td#i627 { padding-left: 5px; font-weight: 700; font-size: 18px; color: rgb(30, 25, 78); cursor: default; }
+div#i631 { margin-top: 0px; text-align: center; font-size: 14px; color: rgb(168, 168, 168); }
+div#leaderboardTableFrame { margin-left: 0px; margin-top: 15px; padding-top: 10px; width: 352px; height: fit-content; border-top: 1px solid rgb(232, 232, 232); }
+table#i630 { width: 350px; border-spacing: 0px; border-collapse: collapse; }
+td.c588 { color: green !important; }
+td.c587 { color: red !important; }
+td.c593 { padding-left: 15px; padding-top: 2px; padding-bottom: 2px; width: 25px; height: 22px; font-size: 15px; font-weight: 700; color: rgb(64, 64, 64); }
+td.c591 { font-size: 15px; color: rgb(64, 64, 64); }
+td.c592 { font-size: 15px; width: 60px; text-align: right; padding-right: 15px; }
+td.c590 { background: rgb(244, 244, 246); font-weight: 700; }
+div#i453 { padding: 20px; font-size: 18px; font-weight: 700; text-align: center; }
+div#i453 a { color: rgb(30, 25, 78); }
+div.c1111 { background: rgb(255, 255, 255); margin-right: 10px; margin-bottom: 12px; border: 1px solid rgb(234, 234, 234); border-radius: 2px; width: 680px; cursor: pointer; }
+div.taskCompleted { background: rgb(255, 255, 255); margin-right: 10px; margin-bottom: 12px; border: 1px solid rgb(234, 234, 234); border-radius: 0px; width: 680px; cursor: pointer; }
+div.c1086 { margin: 20px 15px 25px; }
+span.taskTypeLocked { font-size: 16px; font-weight: 700; color: rgb(30, 25, 78); line-height: 22px; }
+span.taskTypeUnlocked { font-size: 16px; font-weight: 700; margin-left: 7px; color: rgb(30, 25, 78); line-height: 22px; }
+div.c1098 { width: 70px; float: right; text-align: right; font-size: 13px; font-weight: 700; color: rgb(135, 135, 135); line-height: 22px; }
+div.c1099 { width: 70px; float: right; text-align: right; font-size: 13px; color: rgb(135, 135, 135); line-height: 22px; }
+span.c765 { font-size: 15px; font-weight: 700; color: green; }
+span.c222 { color: silver; }
+span.c221 { font-size: 13px; color: gray; font-weight: 400 !important; }
+div.c1080 { font-size: 11px; font-weight: 400; color: rgb(164, 164, 164); margin-left: 15px; margin-bottom: 5px; }
+div.c1096 { margin-left: 15px; margin-right: 15px; margin-bottom: 15px; font-size: 16px; font-weight: 400; color: rgb(64, 64, 64); }
+a.c1108, a.c1109 { color: rgb(64, 64, 64); }
+div.c1106 { margin-left: 15px; margin-top: 30px; margin-bottom: 15px; font-size: 13px; color: gray; }
+div.c1081 { margin-top: 20px; display: none; margin-bottom: 5px; border-top: 1px solid rgb(236, 236, 236); }
+div.c1101 { padding-left: 15px; padding-top: 25px; padding-bottom: 10px; font-size: 13px; }
+div.c1102 { font-weight: 700; color: rgb(30, 25, 78); margin-bottom: 13px; }
+div.c1100 { margin-top: 5px; }
+img.prerequisiteCheckmark { margin-right: 5px; }
+img.completedCheckmark { margin-right: 5px; margin-bottom: 3px; }
+div.c1075 { margin-top: 15px; padding-left: 15px; border-top: 1px solid rgb(236, 236, 236); padding-top: 25px; padding-bottom: 20px; }
+a.taskStartButton { font-size: 14px; padding: 9px 20px; border-radius: 17px; }
+div#i1020 { position: absolute; visibility: hidden; border: 1px solid rgb(224, 224, 224); border-radius: 3px; top: 82px; left: 0px; background: rgb(255, 255, 255); box-shadow: rgb(204, 204, 204) 5px 5px 5px; }
+div#i1019 { border-bottom: 1px solid rgb(224, 224, 224); display: table; }
+div.c977 { display: inline-block; padding: 25px 5px 25px 15px; font-size: 13px; font-weight: 700; color: rgb(148, 148, 148); cursor: pointer; }
+div.c977:hover { color: rgb(30, 25, 78); }
+div.c978 { display: inline-block; padding: 25px 5px 25px 15px; font-size: 13px; font-weight: 700; cursor: pointer; color: rgb(30, 25, 78); }
+div.c976 { display: inline-block; font-size: 13px; font-weight: 400; color: rgb(64, 64, 64); cursor: pointer; margin-right: 20px; text-align: center; width: 38px; height: 38px; border-radius: 19px; line-height: 38px; background: rgb(240, 241, 242); }
+div.c979 { padding: 5px 15px 25px; }
+div.c272 { margin-top: 20px; font-size: 14px; color: gray; }
+a.c273 { color: gray; }
+a.c273:hover { color: rgb(30, 25, 78); }
+table.c274 { margin-top: 5px; border: 1px solid rgb(224, 224, 224); }
+div#i634 { position: absolute; visibility: hidden; padding: 20px 15px; border: 1px solid rgb(224, 224, 224); border-radius: 3px; top: 80px; left: -1px; background: rgb(255, 255, 255); width: 321px; font-size: 15px; color: gray; box-shadow: rgb(204, 204, 204) 5px 5px 5px; }
+td.c596 { width: 22px; font-weight: 700; }
+td.leagueLevelColorFrame { height: 36px; font-size: 15px; }
+div.c594 { height: 16px; width: 16px; border-radius: 10px; }
+div.c325 { background: rgb(185, 242, 255); border: 1px solid rgb(185, 242, 255); }
+div.c380 { background: green; border: 1px solid green; }
+div.c934 { background: red; border: 1px solid red; }
+div.c937 { background: rgb(60, 144, 254); border: 1px solid rgb(60, 144, 254); }
+div.c761 { background: rgb(194, 204, 230); border: 1px solid rgb(194, 204, 230); }
+div.c474 { background: rgb(253, 205, 14); border: 1px solid rgb(253, 205, 14); }
+div.c1000 { background: rgb(228, 230, 236); border: 1px solid rgb(217, 221, 225); }
+div.c126 { background: rgb(204, 175, 133); border: 1px solid rgb(204, 175, 135); }
+div.c560 { background: rgb(156, 165, 171); border: 1px solid rgb(156, 165, 171); }
+td.c595 { padding-left: 5px; width: 215px; font-size: 16px; }
+td.c597 { font-size: 15px; color: rgb(168, 168, 168); width: fit-content; }
+div#i882 { position: absolute; visibility: hidden; padding: 20px 15px; border: 1px solid rgb(224, 224, 224); border-radius: 3px; top: 82px; left: 0px; background: rgb(255, 255, 255); width: fit-content; font-size: 14px; color: gray; box-shadow: rgb(204, 204, 204) 5px 5px 5px; }
+td.c795 { padding-right: 30px; color: rgb(30, 25, 78); font-size: 14px; font-weight: 700; line-height: 20px; }
+td.c794 { font-weight: 400; color: gray; font-size: 14px; line-height: 20px; }
+div#i358 { position: absolute; visibility: hidden; padding: 20px 15px; border: 1px solid rgb(224, 224, 224); border-radius: 3px; top: 150px; left: 0px; background: rgb(255, 255, 255); width: 321px; font-size: 15px; color: gray; box-shadow: rgb(204, 204, 204) 5px 5px 5px; }
+td.c753 { width: 130px; height: 35px; color: gray; }
+td.c384 { height: 35px; color: gray; }
+td.c1251, td.estimatedCompletion { height: 22px; color: rgb(30, 25, 78); }
+div#taskAnswersFrame { display: none; }
+div#i1093 { height: 40px; }
+div#taskBackButton { margin-left: 5px; margin-top: 5px; width: 18px; height: 18px; border-radius: 9px; background-image: url("/img/back-arrow.png"); cursor: pointer; }
+div#i40 { position: relative; margin-left: 15px; margin-top: 15px; width: 320px; height: 200px; color: rgb(148, 148, 148); }
+div#i43 { position: absolute; left: 0px; top: 0px; height: 160px; width: 35px; }
+div#i42 { position: absolute; left: 30px; top: 0px; width: 285px; height: 160px; border-bottom: 1px solid rgb(242, 242, 242); }
+div.c1254 { position: absolute; border-bottom: 1px solid rgb(232, 232, 232); font-size: 0px; height: 1px; left: 10px; width: 266px; }
+div.c302 { position: absolute; width: 11px; background-color: gold; border-top-radius: 3px; }
+div#i41 { position: absolute; left: 30px; bottom: 0px; width: 293px; height: 35px; }
+div.c303 { font-size: 14px; color: rgb(148, 148, 148); display: inline-block; width: 38px; text-align: center; }
+div.c1255 { position: absolute; text-align: right; font-size: 14px; color: rgb(148, 148, 148); width: 25px; }
+div#i473 { position: absolute; right: 5px; width: 280px; top: 30px; padding-top: 10px; padding-bottom: 10px; visibility: hidden; z-index: 1000; background: rgb(255, 255, 255); border: 1px solid rgb(224, 224, 224); box-shadow: rgba(0, 0, 0, 0.075) 0px 1px 1px, rgba(0, 0, 0, 0.075) 0px 2px 2px, rgba(0, 0, 0, 0.075) 0px 4px 4px, rgba(0, 0, 0, 0.075) 0px 8px 8px, rgba(0, 0, 0, 0.075) 0px 16px 16px; }
+div#i474 { padding: 10px 80px 15px 20px; border-bottom: 1px solid rgb(232, 232, 232); margin-bottom: 10px; font-size: 15px; font-weight: 700; color: rgb(30, 25, 78); }
+div.c525 { padding: 10px 120px 10px 35px; font-size: 15px; background: rgb(255, 255, 255); color: rgb(64, 64, 64); cursor: pointer; }
+div.c525:hover { background: rgb(242, 242, 242); }
+div#groupsFrame { position: relative; }
+div#flagContentDialog { position: absolute; width: 450px; height: 335px; border: 1px solid rgb(224, 224, 224); border-radius: 3px; background: rgb(255, 255, 255); visibility: hidden; }
+div#i407 { margin-top: 25px; margin-left: 25px; font-size: 18px; color: rgb(64, 64, 64); }
+div#i405 { margin-top: 15px; margin-left: 25px; margin-right: 25px; font-size: 14px; color: rgb(64, 64, 64); }
+textarea#i404 { margin-top: 10px; margin-left: 25px; padding: 5px; width: 400px; height: 145px; border: 1px solid rgb(224, 224, 224); }
+div#i406 { position: absolute; left: 25px; bottom: 20px; text-align: center; width: 90px; padding-top: 11px; padding-bottom: 11px; border-radius: 17px; font-size: 14px; cursor: pointer; background: rgb(9, 107, 183); color: rgb(248, 248, 248); }
+div#i403 { position: absolute; left: 120px; bottom: 20px; text-align: center; padding-top: 10px; padding-bottom: 10px; border-radius: 17px; font-size: 14px; width: 90px; background: rgb(255, 255, 255); color: rgb(64, 64, 64); border: 1px solid rgb(224, 224, 224); cursor: pointer; }
+div#supportDialog { position: absolute; width: 500px; height: auto; border: 1px solid rgb(224, 224, 224); border-radius: 3px; background: rgb(255, 255, 255); visibility: hidden; }
+div#i1078 { margin-top: 15px; font-size: 20px; margin-left: 20px; }
+div#i1077 { margin-top: 25px; font-size: 15px; margin-left: 20px; }
+div#i1075 { margin-top: 35px; margin-bottom: 15px; text-align: center; }
+div#i1076 { display: inline-block; width: 85px; padding-top: 9px; padding-bottom: 9px; border-radius: 3px; text-align: center; font-size: 14px; color: rgb(255, 255, 255); background: rgb(9, 107, 183); cursor: pointer; }
+div#xpGoalsDialog { position: absolute; width: 385px; height: fit-content; border: 1px solid rgb(224, 224, 224); border-radius: 3px; background: rgb(255, 255, 255); visibility: hidden; padding: 25px; font-size: 15px; }
+div#i1237 { font-size: 18px; font-weight: 700; color: rgb(30, 25, 78); }
+table#i1239 { margin-top: 30px; }
+td.c1248 { padding-left: 2px; font-size: 15px; }
+input.c1249 { margin-top: 5px; margin-right: 15px; width: 30px; padding: 5px; border: 1px solid rgb(148, 148, 148); font-size: 14px; }
+div#i1235 { margin-top: 30px; line-height: 22px; }
+div#i1233 { margin-top: 40px; text-align: center; }
+div#i1236 { display: inline-block; text-align: center; width: 110px; padding-top: 11px; padding-bottom: 11px; border-radius: 20px; font-size: 14px; cursor: pointer; background: rgb(9, 107, 183); color: rgb(248, 248, 248); }
+div#i1236:hover { opacity: 0.9; }
+div#i1234 { display: inline-block; text-align: center; padding-top: 10px; padding-bottom: 10px; border-radius: 20px; font-size: 14px; width: 110px; background: rgb(255, 255, 255); color: rgb(64, 64, 64); border: 1px solid rgb(224, 224, 224); cursor: pointer; }
+div#courseDialog { position: absolute; width: 400px; height: fit-content; border: 1px solid rgb(224, 224, 224); border-radius: 3px; background: rgb(255, 255, 255); visibility: hidden; padding: 25px; font-size: 15px; }
+div#i224 { font-size: 18px; font-weight: 700; color: rgb(30, 25, 78); }
+div#i220 { margin-top: 30px; }
+select#i222 { margin-left: 7px; }
+div#i218 { margin-top: 40px; text-align: center; }
+div#i223 { display: inline-block; text-align: center; width: 82px; padding-top: 11px; padding-bottom: 11px; border-radius: 5px; font-size: 12px; cursor: pointer; background: rgb(9, 107, 183); color: rgb(248, 248, 248); }
+div#i223:hover { opacity: 0.9; }
+div#i219 { display: inline-block; text-align: center; padding-top: 10px; padding-bottom: 10px; border-radius: 5px; font-size: 12px; width: 82px; background: rgb(255, 255, 255); color: rgb(64, 64, 64); border: 1px solid rgb(224, 224, 224); cursor: pointer; }
+span.c766 { font-size: 15px; font-weight: 700; color: red; }
+td.ahead { color: green !important; }

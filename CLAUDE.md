@@ -15,9 +15,9 @@ The user is learning; keep explanations concise and to the point.
 
 | file | role |
 |---|---|
-| `theme.css` (~1100 lines) | the whole theme. Every rule gated on `html:not([data-mam-off])`. |
+| `theme.css` (~1300 lines) | the whole theme. Every rule gated on `html:not([data-mam-off])`. |
 | `settings.js` | runs at `document_start`; reads `chrome.storage.sync`, stamps `<html>` attributes (`data-mam-off`, `data-mam-palette`, `data-mam-text`, `data-mam-hide-xp`), injects the bundled Inter `@font-face`, exposes `window.__mamSettings`. |
-| `app.js` | stamps `data-ma-type` on task cards (CSS can't select on label text) so theme.css can color-code task types. |
+| `app.js` | runs at `document_start`; marks near-white surfaces, light lines and hard to read text by how they look (`data-ma-bg/-line/-text`), task types (`data-ma-type`) and coloured maths, for theme.css. |
 | `heatmap.js` / `heatmap.css` | activity heatmap (vanilla port of MA Grid, MIT). |
 | `options.html` / `options.js` | settings popup. |
 | `manifest.json` | version lives here — bump every ship. |

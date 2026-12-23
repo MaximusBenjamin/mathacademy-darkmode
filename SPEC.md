@@ -95,8 +95,9 @@ div#mam-heatmap.mam-hm
 ```
 
 Mount: on `location.pathname === "/learn"` only, inserted as first child of
-`#incompleteTasks`, or after `#courseFrame` in `#sidebar` (mamHeatmapSide
-"left"). Heatmap level colors in heatmap.css, theme on:
+the task feed (`#incompleteTasks`, else the parent of the first open
+`div#task-<n>`, else what follows `#taskAnswersFrame`), or after `#courseFrame`
+in its column (mamHeatmapSide "left"). Heatmap level colors in heatmap.css, theme on:
 `--mam-l0:var(--ctp-surface0); --mam-l1:#4a5f50; --mam-l2:#74a07a; --mam-l3:var(--ctp-green);`
 Card: background var(--ctp-mantle), 1px border var(--ctp-surface0), radius 6px.
 
@@ -104,9 +105,27 @@ Card: background var(--ctp-mantle), 1px border var(--ctp-surface0), radius 6px.
 
 - Task-type badges: `app.js` stamps
   `data-ma-type="lesson|review|multistep|assessment|diagnostic"`
-  on each task card (parent of `.taskHeader`). Type label = the DIRECT-CHILD
+  on each task card (parent of `.taskHeader`, now `[data-ma-header]`). Type label = the DIRECT-CHILD
   first span: use `.taskHeader > span:first-of-type` (nested XP spans must NOT
   match — this was the dot-misalignment bug).
+- Marks for everything without a lasting name. Since 2026-12-23 the site gives
+  most classes and ids numbers (`c1111`, `i1131`) that can change with any
+  release: never write one into the code. Use ids that still mean something
+  (`task-<n>`, `courseFrame`, …), the structure around them, and otherwise these
+  marks, which `app.js` sets by how an element looks:
+  - `data-ma-bg`: `card` (white → mantle), `raised` (light grey → surface0),
+    `icon` (small picture button, inverted), `paper` (dark drawing or canvas on a
+    card we darkened, white behind it)
+  - `data-ma-line`: `soft` / `strong`; `data-ma-shadow`
+  - `data-ma-text="<palette name>"`: text under 4.5:1, red/green text of the
+    site's own (right/wrong), and its greys (`subtext0`)
+  - `data-ma-header`: the header row of a task card
+  - `data-ma-read`, `data-ma-still`: there only while app.js reads and sets colours
+  Left alone: pictures, svg, canvas, video, white sheets that are mostly a
+  drawing, and every tinted background (right, wrong, selected, leagues); only
+  the text on those is made readable.
+  New nodes, changed `class`/`style` and what the pointer enters are checked in
+  the next animation frame, before painting. Theme off: no marks at all.
 - Coloured maths: `app.js` stamps `data-ma-ink="<palette name>"` on dark colours
   and `data-ma-box` on light highlight boxes, only inside `.mjpage` SVG and on
   `mjx-mstyle`.

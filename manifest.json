@@ -1,19 +1,19 @@
 {
   "manifest_version": 3,
   "name": "MathAcademy Macchiato",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Catppuccin Macchiato theme, cleaner task cards, and a streak-aware activity heatmap for mathacademy.com",
   "permissions": ["storage"],
   "content_scripts": [
     {
       "matches": ["https://mathacademy.com/*", "https://www.mathacademy.com/*"],
       "css": ["theme.css", "heatmap.css"],
-      "js": ["defaults.js", "settings.js"],
+      "js": ["defaults.js", "settings.js", "app.js"],
       "run_at": "document_start"
     },
     {
       "matches": ["https://mathacademy.com/*", "https://www.mathacademy.com/*"],
-      "js": ["app.js", "heatmap.js"],
+      "js": ["heatmap.js"],
       "run_at": "document_idle"
     }
   ],

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Lesson, review and quiz parts (test page)</title>
+<!-- Invented: no real lesson was opened. Site-like colours under numbered names only, so nothing
+     here can be found by name. data-t: what the test looks at. data-keep: must not change. -->
+<link rel="stylesheet" href="/css/page.css"></head><body>
+<div id="i2001"><span class="c2002">Example Lesson</span><span class="c2003" data-t="pip"></span></div>
+<div id="i2010">
+  <div class="c2011" data-t="step"><div class="c2012">Introduction</div>
+    <p>Some text with <b>bold</b>, <i>slanted</i>, <a href="#">a link</a> and <span class="mjpage" data-t="maths"><svg width="60" height="20" viewBox="0 0 60 20" data-keep><g fill="currentColor"><rect x="2" y="4" width="10" height="10"/><rect x="16" y="4" width="10" height="10" fill="red"/><rect x="30" y="4" width="10" height="10" fill="blue"/><rect x="44" y="4" width="10" height="10" fill="black"/></g></svg></span>.</p>
+    <blockquote class="c2013" data-t="callout">A definition in a pale box.</blockquote>
+    <pre class="c2014">plain = code</pre><label class="c2015">A label</label>
+    <table class="c2016"><tbody><tr><th class="c2017" bgcolor="#D6EAF8">x</th><td class="c2018">1</td></tr></tbody></table>
+  </div>
+  <div class="c2011"><mjx-container data-t="mjx"><mjx-mstyle style="color: blue; background-color: lightgray;">x</mjx-mstyle></mjx-container> <mjx-mstyle style="color: blue; background-color: lightgray;">y</mjx-mstyle></div>
+  <div class="c2011"><div class="c2012">Pictures</div>
+    <div class="c2020" data-t="board" data-keep><svg width="300" height="150" data-keep><path d="M0 75H300M150 0V150" stroke="black" fill="none"/></svg><div class="c2021" data-t="boardLabel">A(1, 2)</div></div>
+    <p>A drawing without a sheet of its own:</p>
+    <svg width="200" height="100" data-t="bareDrawing"><path d="M0 50H200M100 0V100" stroke="black" fill="none"/><text x="5" y="20">y</text></svg>
+    <canvas width="200" height="100" data-t="canvas"></canvas>
+    <div class="c2022" data-keep data-t="photoFrame"><img src="/img/photo.png" width="200" height="100" data-keep></div>
+    <video width="200" height="100" data-keep></video>
+    <div class="c2023" data-t="icon"></div>
+  </div>
+  <div class="c2011"><div class="c2012">Question 1</div>
+    <div class="c2030" data-t="choice"><span class="c2031">A</span> <span>first</span></div>
+    <div class="c2030" data-t="chosen"><span class="c2031" style="background: rgb(64, 64, 64); color: white;" data-keep>B</span> <span>second</span></div>
+    <div class="c2030 c2032" data-keep data-t="right"><span>right answer</span> <span class="mjpage"><svg width="20" height="20"><rect width="10" height="10" fill="black"/></svg></span></div>
+    <div class="c2030 c2033" data-keep data-t="wrong"><span>wrong answer</span></div>
+    <div class="c2034" data-keep data-t="selected">selected answer</div>
+    <div class="c2035" data-keep data-t="rightLine"><span>marked right by its line</span></div>
+    <div class="c2036"><span data-t="correct">Correct!</span></div><div class="c2037" data-t="incorrect">Incorrect</div>
+    <div class="c2038" data-t="muted">3 attempts left</div>
+    <button class="c2040" data-t="button">Submit</button><button class="c2041">Skip</button><div class="c2042" data-t="disabled">Next</div>
+    <div class="c2043" data-t="fading">fading box</div>
+  </div>
+</div>
+<div id="i2050"><div class="c2051">Leave this lesson?</div><div class="c2052">Yes</div><div class="c2053">No</div></div>
+</body></html>
