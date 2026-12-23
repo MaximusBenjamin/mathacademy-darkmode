@@ -1235,6 +1235,11 @@ html:not([data-mam-off]) [data-ma-line="strong"]:not(#ma#ma) {
   border-color: var(--ctp-overlay0) !important;
 }
 
+/* Written as black, because the filter on these inverts it too. */
+html:not([data-mam-off]) [data-ma-bg="icon"][data-ma-line]:not(#ma#ma) {
+  border-color: rgba(0, 0, 0, 0.2) !important;
+}
+
 html:not([data-mam-off]) [data-ma-shadow]:not(#ma#ma) {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45) !important;
 }
@@ -1257,3 +1262,148 @@ html:not([data-mam-off]) [data-ma-still],
 html:not([data-mam-off]) [data-ma-read] {
   transition: none !important;
 }
+
+/* ------------------------------------------- symbol buttons (site repair) */
+
+/* Not part of the theme, so on purpose without the data-mam-off gate. Since
+ * 2026-12-23 the site numbers the rules that pick a symbol from
+ * /img/math-icons.svg, but its buttons still have the readable names: every one
+ * showed the first symbol, a fraction. These are the site's own positions.
+ * :where() weighs nothing, so any position the site sets itself wins. */
+:where(div.fracIcon) { background-position: 0 0; }
+:where(div.sqrIcon) { background-position: -43px 0; }
+:where(div.expIcon) { background-position: -86px 0; }
+:where(div.subIcon) { background-position: -129px 0; }
+:where(div.sqrtIcon) { background-position: -172px 0; }
+:where(div.cbrtIcon) { background-position: -215px 0; }
+:where(div.nrtIcon) { background-position: -258px 0; }
+:where(div.absIcon) { background-position: -301px 0; }
+:where(div.gtIcon) { background-position: 0 -31px; }
+:where(div.ltIcon) { background-position: -43px -31px; }
+:where(div.gteIcon) { background-position: -86px -31px; }
+:where(div.lteIcon) { background-position: -129px -31px; }
+:where(div.neIcon) { background-position: -172px -31px; }
+:where(div.pmIcon) { background-position: -215px -31px; }
+:where(div.timesIcon) { background-position: -258px -31px; }
+:where(div.cdotIcon) { background-position: -301px -31px; }
+:where(div.divIcon) { background-position: 0 -62px; }
+:where(div.cupIcon) { background-position: -43px -62px; }
+:where(div.capIcon) { background-position: -86px -62px; }
+:where(div.nullIcon) { background-position: -129px -62px; }
+:where(div.inftyIcon) { background-position: -172px -62px; }
+:where(div.andIcon) { background-position: -215px -62px; }
+:where(div.orIcon) { background-position: -258px -62px; }
+:where(div.eIcon) { background-position: -301px -62px; }
+:where(div.piIcon) { background-position: 0 -93px; }
+:where(div.sinIcon) { background-position: -43px -93px; }
+:where(div.cosIcon) { background-position: -86px -93px; }
+:where(div.tanIcon) { background-position: -129px -93px; }
+:where(div.cscIcon) { background-position: -172px -93px; }
+:where(div.secIcon) { background-position: -215px -93px; }
+:where(div.cotIcon) { background-position: -258px -93px; }
+:where(div.asinIcon) { background-position: -301px -93px; }
+:where(div.acosIcon) { background-position: 0 -124px; }
+:where(div.atanIcon) { background-position: -43px -124px; }
+:where(div.acscIcon) { background-position: -86px -124px; }
+:where(div.asecIcon) { background-position: -129px -124px; }
+:where(div.acotIcon) { background-position: -172px -124px; }
+:where(div.lnIcon) { background-position: -215px -124px; }
+:where(div.logIcon) { background-position: -258px -124px; }
+:where(div.logbIcon) { background-position: -301px -124px; }
+:where(div.alphaIcon) { background-position: 0 -155px; }
+:where(div.betaIcon) { background-position: -43px -155px; }
+:where(div.gammaIcon) { background-position: -86px -155px; }
+:where(div.thetaIcon) { background-position: -129px -155px; }
+:where(div.phiIcon) { background-position: -172px -155px; }
+:where(div.lambdaIcon) { background-position: -215px -155px; }
+:where(div.sinhIcon) { background-position: -258px -155px; }
+:where(div.coshIcon) { background-position: -301px -155px; }
+:where(div.tanhIcon) { background-position: 0 -186px; }
+:where(div.sechIcon) { background-position: -43px -186px; }
+:where(div.cschIcon) { background-position: -86px -186px; }
+:where(div.cothIcon) { background-position: -129px -186px; }
+:where(div.degreeIcon) { background-position: -172px -186px; }
+:where(div.parensIcon) { background-position: -215px -186px; }
+:where(div.forallIcon) { background-position: -258px -186px; }
+:where(div.existsIcon) { background-position: -301px -186px; }
+:where(div.negIcon) { background-position: 0 -217px; }
+:where(div.impliesIcon) { background-position: -43px -217px; }
+:where(div.iffIcon) { background-position: -86px -217px; }
+:where(div.thereforeIcon) { background-position: -129px -217px; }
+:where(div.becauseIcon) { background-position: -172px -217px; }
+:where(div.inIcon) { background-position: -215px -217px; }
+:where(div.notinIcon) { background-position: -258px -217px; }
+:where(div.subsetIcon) { background-position: -301px -217px; }
+:where(div.subseteqIcon) { background-position: 0 -248px; }
+:where(div.supsetIcon) { background-position: -43px -248px; }
+:where(div.supseteqIcon) { background-position: -86px -248px; }
+:where(div.setminusIcon) { background-position: -129px -248px; }
+:where(div.overlineIcon) { background-position: -172px -248px; }
+:where(div.bracesIcon) { background-position: -215px -248px; }
+:where(div.naturalsIcon) { background-position: -258px -248px; }
+:where(div.integersIcon) { background-position: -301px -248px; }
+:where(div.rationalsIcon) { background-position: 0 -279px; }
+:where(div.realsIcon) { background-position: -43px -279px; }
+:where(div.complexesIcon) { background-position: -86px -279px; }
+:where(div.equivIcon) { background-position: -129px -279px; }
+:where(div.midIcon) { background-position: -172px -279px; }
+:where(div.approxIcon) { background-position: -215px -279px; }
+:where(div.congIcon) { background-position: -258px -279px; }
+:where(div.simIcon) { background-position: -301px -279px; }
+:where(div.toIcon) { background-position: 0 -310px; }
+:where(div.mapstoIcon) { background-position: -43px -310px; }
+:where(div.circIcon) { background-position: -86px -310px; }
+:where(div.floorIcon) { background-position: -129px -310px; }
+:where(div.ceilIcon) { background-position: -172px -310px; }
+:where(div.binomIcon) { background-position: -215px -310px; }
+:where(div.ldotsIcon) { background-position: -258px -310px; }
+:where(div.cdotsIcon) { background-position: -301px -310px; }
+:where(div.alephIcon) { background-position: 0 -341px; }
+:where(div.varepsilonIcon) { background-position: -43px -341px; }
+:where(div.deltaIcon) { background-position: -86px -341px; }
+:where(div.sigmaIcon) { background-position: -129px -341px; }
+:where(div.capdeltaIcon) { background-position: -172px -341px; }
+:where(div.nmidIcon) { background-position: -215px -341px; }
+:where(div.nexistsIcon) { background-position: -258px -341px; }
+:where(div.nsubsetIcon) { background-position: -301px -341px; }
+:where(div.nsubseteqIcon) { background-position: 0 -372px; }
+:where(div.pmodIcon) { background-position: -43px -372px; }
+:where(div.sumIcon) { background-position: -86px -372px; }
+:where(div.prodIcon) { background-position: -129px -372px; }
+:where(div.bigcupIcon) { background-position: -172px -372px; }
+:where(div.bigcapIcon) { background-position: -215px -372px; }
+:where(div.limIcon) { background-position: -258px -372px; }
+:where(div.intIcon) { background-position: -301px -372px; }
+:where(div.defintIcon) { background-position: 0 -403px; }
+:where(div.hatIcon) { background-position: -43px -403px; }
+:where(div.tildeIcon) { background-position: -86px -403px; }
+:where(div.barIcon) { background-position: -129px -403px; }
+:where(div.dotIcon) { background-position: -172px -403px; }
+:where(div.ddotIcon) { background-position: -215px -403px; }
+:where(div.vecIcon) { background-position: -258px -403px; }
+:where(div.mathcalIcon) { background-position: -301px -403px; }
+:where(div.normIcon) { background-position: 0 -434px; }
+:where(div.evalbarIcon) { background-position: -43px -434px; }
+:where(div.partialIcon) { background-position: -86px -434px; }
+:where(div.nablaIcon) { background-position: -129px -434px; }
+:where(div.limsupIcon) { background-position: -172px -434px; }
+:where(div.liminfIcon) { background-position: -215px -434px; }
+:where(div.supIcon) { background-position: -258px -434px; }
+:where(div.infIcon) { background-position: -301px -434px; }
+:where(div.iintIcon) { background-position: 0 -465px; }
+:where(div.iiintIcon) { background-position: -43px -465px; }
+:where(div.ointIcon) { background-position: -86px -465px; }
+:where(div.casesIcon) { background-position: -129px -465px; }
+:where(div.pmatrixIcon) { background-position: -172px -465px; }
+:where(div.bmatrixIcon) { background-position: -215px -465px; }
+:where(div.vmatrixIcon) { background-position: -258px -465px; }
+:where(div.sqcupIcon) { background-position: -301px -465px; }
+:where(div.nequivIcon) { background-position: 0 -496px; }
+:where(div.oplusIcon) { background-position: -43px -496px; }
+:where(div.downarrowIcon) { background-position: -86px -496px; }
+:where(div.capsigmaIcon) { background-position: -129px -496px; }
+:where(div.capgammaIcon) { background-position: -172px -496px; }
+:where(div.omegaIcon) { background-position: -215px -496px; }
+:where(div.capomegaIcon) { background-position: -258px -496px; }
+:where(div.capthetaIcon) { background-position: -301px -496px; }
+:where(div.squareIcon) { background-position: 0 -527px; }

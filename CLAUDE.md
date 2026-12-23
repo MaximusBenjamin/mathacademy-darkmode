@@ -15,7 +15,7 @@ The user is learning; keep explanations concise and to the point.
 
 | file | role |
 |---|---|
-| `theme.css` (~1300 lines) | the whole theme. Every rule gated on `html:not([data-mam-off])`. |
+| `theme.css` (~1400 lines) | the whole theme. Every rule gated on `html:not([data-mam-off])`. |
 | `settings.js` | runs at `document_start`; reads `chrome.storage.sync`, stamps `<html>` attributes (`data-mam-off`, `data-mam-palette`, `data-mam-text`, `data-mam-hide-xp`), injects the bundled Inter `@font-face`, exposes `window.__mamSettings`. |
 | `app.js` | runs at `document_start`; marks near-white surfaces, light lines and hard to read text by how they look (`data-ma-bg/-line/-text`), task types (`data-ma-type`) and coloured maths, for theme.css. |
 | `heatmap.js` / `heatmap.css` | activity heatmap (vanilla port of MA Grid, MIT). |
@@ -25,7 +25,8 @@ The user is learning; keep explanations concise and to the point.
 ## CSS invariants (do not break)
 
 - **Gate everything** on `html:not([data-mam-off])` — that attribute is the theme's
-  on/off switch. An ungated rule leaks into the user's light mode.
+  on/off switch. An ungated rule leaks into the user's light mode. (On purpose without it:
+  the symbol button positions at the end of theme.css, a repair of the site itself.)
 - **All color flows through the `--ctp-*` vars** defined once in theme.css's first
   `html:not([data-mam-off])` block. Never
   hardcode a hex in a rule — a new palette = override the var block only (that's how the

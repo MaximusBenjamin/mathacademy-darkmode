@@ -1,5 +1,5 @@
 // Runs the extension in a headless browser on the pages in test/pages.
-//   node test/run.js [suite...] [--shots <folder>] [--ext <extension folder>]
+//   node test/run.js [suite...] [--shots <folder>] [--ext <extension folder>] [--symbols <the site's math-icons.svg>]
 // No packages needed. BROWSER=<path> picks the browser: Brave, Chromium or Chrome
 // for Testing (plain Chrome does not load extensions from the command line).
 // Every request is answered from here; nothing reaches the site.
@@ -11,6 +11,7 @@ const path = require('path');
 const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? path.resolve(process.argv[i + 1]) : null; };
 const EXT = arg('--ext') || path.join(__dirname, '..');
 const SHOTS = arg('--shots');
+const SYMBOLS = arg('--symbols'); // only for a screenshot worth looking at
 const BROWSER = process.env.BROWSER || '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser';
 const PAGES = path.join(__dirname, 'pages');
 const read = (f) => fs.readFileSync(path.join(PAGES, f), 'utf8');
@@ -35,7 +36,7 @@ const OLD = {
   i403: 'flagContentDialog-cancelButton', i1076: 'supportDialog-closeButton', i1236: 'xpGoalsDialog-submitButton',
   i1234: 'xpGoalsDialog-cancelButton', i223: 'courseDialog-submitButton', i219: 'courseDialog-cancelButton',
   // lesson page
-  c2060: 'mjpage', c2070: 'selectList', c2071: 'selectListFrame', c2072: 'selectListOptions', c2073: 'selectListOption',
+  c2060: 'mjpage', c2070: 'selectList', c2071: 'selectListFrame', c2072: 'selectListOptions', c2073: 'selectListOption', c644: 'mathIcon',
 };
 const NUMBERED = /\b[ci]\d+\b/g;
 function random(seed) {
@@ -61,6 +62,7 @@ function answer(url, headers) {
   if (u.host !== 'mathacademy.com') return null;
   const rename = (s) => s.replace(NUMBERED, NAMES[state.names]);
   if (u.pathname === '/css/page.css') return ['text/css', rename(read(state.page + '.css'))];
+  if (SYMBOLS && u.pathname === '/img/math-icons.svg') return ['image/svg+xml', fs.readFileSync(SYMBOLS)];
   if (u.pathname.startsWith('/img/')) return ['image/png', png];
   if (u.pathname.startsWith('/api/previous-tasks/')) {
     log.push(headers['X-Client-API-Version'] || headers['x-client-api-version'] || 'no version');
@@ -498,6 +500,37 @@ async function questions() {
   await t.close();
 }
 
+// Every symbol button shows its own symbol, with the theme on and off.
+async function symbols() {
+  for (const [look, names] of [[{}, 'current'], [{ mamPalette: 'fusion' }, 'random1'], [{}, 'old'], [{ mamTheme: false }, 'current']]) {
+    await settings(look);
+    const t = await load('symbols', names);
+    const is = `${names} names, ${look.mamTheme === false ? 'theme off' : look.mamPalette || 'macchiato'}`;
+    const wrong = await t.ev(() => [...document.querySelectorAll('div[class$="Icon"]')].map((e, i) => {
+      const s = getComputedStyle(e);
+      return [e.className.split(' ')[1], s.backgroundPosition.replace(/0%/g, '0px'), `${-43 * (i % 8)}px ${-31 * Math.floor(i / 8)}px`, s.backgroundSize];
+    }).filter(([, is, should, size]) => is !== should.replace('-0px', '0px') || size !== '340px 554px'));
+    const count = await t.ev(() => document.querySelectorAll('div[class$="Icon"]').length);
+    check(`symbol buttons: each its own symbol: ${is}`, count === 137 && !wrong.length, `${count - wrong.length} of ${count}` + (wrong.length ? ' wrong: ' + JSON.stringify(wrong.slice(0, 3)) : ''));
+    await t.shot(`symbols-${names}-${look.mamTheme === false ? 'off' : look.mamPalette || 'macchiato'}`);
+    if (look.mamTheme !== false) check(`  light on dark, with a quiet edge: ${is}`, await t.ev(() => [...document.querySelectorAll('.piIcon, .squareIcon')].every((e) => {
+      const s = getComputedStyle(e); return /^invert\(1\)/.test(s.filter) && s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.borderTopColor === 'rgba(0, 0, 0, 0.2)';
+    })));
+    if (names === 'current') {
+      // The day the site repairs it: by name, or by a number on the button.
+      const now = await t.ev(() => {
+        const css = document.createElement('style');
+        css.textContent = 'div.piIcon { background-position: -1px -2px; } .c9 { background-position: -3px -4px; }';
+        document.head.prepend(css);
+        document.querySelector('.inftyIcon').classList.add('c9');
+        return ['.piIcon', '.inftyIcon'].map((s) => getComputedStyle(document.querySelector(s)).backgroundPosition);
+      });
+      check(`  the site's own position wins: ${is}`, now.join() === '-1px -2px,-3px -4px', now);
+    }
+    await t.close();
+  }
+}
+
 async function noFlash() {
   await settings({});
   for (const page of ['dashboard', 'lesson']) {
@@ -636,7 +669,7 @@ async function generated() {
 
 const suites = {
   macchiato: () => readable('macchiato'), fusion: () => readable('fusion'),
-  sameLook, lessonParts, questions, noFlash, themeOff, heatmap, generated, quiet,
+  sameLook, lessonParts, questions, symbols, noFlash, themeOff, heatmap, generated, quiet,
 };
 
 async function run(names) {
@@ -657,7 +690,7 @@ async function runAll() {
     c.stdout.on('data', (d) => { out += d; });
     c.on('close', (code) => { process.stdout.write(out); if (code) failed++; done(); });
   });
-  await Promise.all([child(['macchiato']), child(['fusion']), child(['sameLook', 'lessonParts', 'noFlash', 'themeOff']), child(['heatmap', 'generated']), child(['questions'])]);
+  await Promise.all([child(['macchiato']), child(['fusion']), child(['sameLook', 'lessonParts', 'noFlash', 'themeOff']), child(['heatmap', 'generated']), child(['questions', 'symbols'])]);
   await child(['quiet']);
 }
 
