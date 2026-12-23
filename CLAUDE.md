@@ -71,9 +71,9 @@ own rules — don't let math rules leak into it):
 |---|---|---|
 | `currentColor` | ordinary glyphs | follows the light body text — leave alone |
 | `black` | bold vectors, plain numbers, fraction bars (author's default emphasis) | → `--ctp-yellow` (gold), so it stays distinct from body text |
-| `red` | component emphasis | kept (site red reads fine on dark) |
-| `blue` / `green` | component emphasis | → `--ctp-blue` / `--ctp-green` |
-| `lightgray` (a `<rect>`) | `\bbox` highlight box | → `--ctp-surface2` |
+| `red` / `blue` / `green` | component emphasis | → `--ctp-red` / `--ctp-blue` / `--ctp-green` |
+| any other dark colour | author's `\color` | app.js stamps `data-ma-ink` → closest accent |
+| `lightgray` (a `<rect>`) | `\bbox` highlight box | → `--ctp-surface0` |
 
 **Different surface, different pipeline:** the **placement/diagnostic exam** renders math
 **client-side** (MathJax CHTML, `currentColor`) — it's already themed and needs no fill

@@ -743,9 +743,13 @@ html:not([data-mam-off]) mstyle[mathbackground="gainsboro" i] {
  * wrapped in .mjpage), so \color{} emphasis is an SVG fill="blue|green|…"
  * attribute — the color rules above only reach MathJax's hidden CHTML copies
  * and never touched the visible glyphs. Override the SVG fill directly, scoped
- * to .mjpage so the mastery-map graph and other SVGs are untouched. Red is left
- * as the site's own bright red (reads fine on dark); blue #0000FF and green
- * #008000 are too dark, so they take the palette blue/green. */
+ * to .mjpage so the mastery-map graph and other SVGs are untouched. The site's
+ * red #FF0000, blue #0000FF and green #008000 are all under 4.5:1 here, so they
+ * take the palette accents. */
+html:not([data-mam-off]) .mjpage [fill="red"] {
+  fill: var(--ctp-red) !important;
+}
+
 html:not([data-mam-off]) .mjpage [fill="blue"] {
   fill: var(--ctp-blue) !important;
 }
@@ -766,10 +770,43 @@ html:not([data-mam-off]) .mjpage [fill="black"] {
 }
 
 /* Worked-example highlight boxes (\bbox) render as an SVG <rect fill="lightgray">
- * behind the emphasized glyph — a bright box on the dark page. Remap to a surface
- * tone so it still reads as a highlight but sits in the palette. */
+ * behind the emphasized glyph — a bright box on the dark page. surface0 still
+ * reads as a highlight and keeps every accent at 4.5:1 or better on it. */
 html:not([data-mam-off]) .mjpage rect[fill="lightgray"] {
-  fill: var(--ctp-surface2) !important;
+  fill: var(--ctp-surface0) !important;
+}
+
+/* Every other dark maths colour (purple, #0000ff, navy...) and light box: CSS
+ * cannot tell dark from light, so app.js stamps data-ma-ink with the closest
+ * accent, or data-ma-box. */
+html:not([data-mam-off]) [data-ma-ink="red"] { --ma-ink: var(--ctp-red); }
+html:not([data-mam-off]) [data-ma-ink="peach"] { --ma-ink: var(--ctp-peach); }
+html:not([data-mam-off]) [data-ma-ink="yellow"] { --ma-ink: var(--ctp-yellow); }
+html:not([data-mam-off]) [data-ma-ink="green"] { --ma-ink: var(--ctp-green); }
+html:not([data-mam-off]) [data-ma-ink="teal"] { --ma-ink: var(--ctp-teal); }
+html:not([data-mam-off]) [data-ma-ink="blue"] { --ma-ink: var(--ctp-blue); }
+html:not([data-mam-off]) [data-ma-ink="mauve"] { --ma-ink: var(--ctp-mauve); }
+html:not([data-mam-off]) [data-ma-ink="subtext0"] { --ma-ink: var(--ctp-subtext0); }
+
+html:not([data-mam-off]) .mjpage [data-ma-ink][fill]:not([fill="none"]) {
+  fill: var(--ma-ink) !important;
+}
+
+/* Strike-throughs and frames (\cancel, \boxed) are drawn with stroke. */
+html:not([data-mam-off]) .mjpage [data-ma-ink][stroke]:not([stroke="none"]) {
+  stroke: var(--ma-ink) !important;
+}
+
+html:not([data-mam-off]) mjx-mstyle[data-ma-ink] {
+  color: var(--ma-ink) !important;
+}
+
+html:not([data-mam-off]) .mjpage rect[data-ma-box] {
+  fill: var(--ctp-surface0) !important;
+}
+
+html:not([data-mam-off]) mjx-mstyle[data-ma-box] {
+  background-color: var(--ctp-surface0) !important;
 }
 
 html:not([data-mam-off]) [style*="color: green"],
