@@ -358,6 +358,7 @@ async function lessonParts() {
   check('pale callout becomes a raised card', await style('[data-t=callout]', 'backgroundColor') === 'rgb(54, 58, 79)');
   check('graph keeps its white sheet', await style('[data-t=board]', 'backgroundColor') === 'rgb(255, 255, 255)');
   check('black table lines stay visible', await style('.c2018, table[class] td', 'borderTopColor') === 'rgb(110, 115, 141)');
+  check('edge of an answer field is easy to see, green when right', [await style('[data-t=field]', 'borderTopColor'), await style('[data-t=field2]', 'borderTopColor'), await style('[data-t=fieldRight]', 'borderTopColor')].join() === 'rgb(110, 115, 141),rgb(110, 115, 141),rgb(0, 128, 0)');
   check('photo frame untouched', await mark('photoFrame') === null);
   check('dark drawing and canvas on a dark card get paper', await mark('bareDrawing') === 'paper' && await mark('canvas') === 'paper');
   check('picture buttons are inverted on dark grey, not on answer colours', [await mark('icon'), await mark('arrow'), await mark('arrowOnGreen'), await mark('arrowOnBlue')].join() === 'icon,icon,,');

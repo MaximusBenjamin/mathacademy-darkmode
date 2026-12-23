@@ -1229,7 +1229,8 @@ html:not([data-mam-off]) [data-ma-line="edge"]:not(#ma#ma) {
   border-color: var(--ctp-surface1) !important;
 }
 
-/* Dark lines, which would vanish. */
+/* Dark lines, which would vanish, and the edge of a field to answer in. */
+html:not([data-mam-off]) :is(.matheditor-wrapper-answer, .freeResponseTextbox, :has(> .mq-editable-field))[data-ma-line]:not(#ma#ma),
 html:not([data-mam-off]) [data-ma-line="strong"]:not(#ma#ma) {
   border-color: var(--ctp-overlay0) !important;
 }

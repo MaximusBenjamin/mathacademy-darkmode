@@ -32,6 +32,7 @@ blockquote.c2013 { background-color: rgb(248, 249, 250); border-left: 4px solid 
 .c2042 { display: inline-block; background: rgb(236, 236, 236); color: rgb(196, 196, 196); padding: 10px; }
 .c2043 { background: white; color: black; transition: all 0.3s; padding: 8px; }
 .c2044 { background: rgb(240, 241, 242); }
+.c2045 { display: inline-block; width: 200px; padding: 3px; border: 1px solid rgb(224, 224, 224); }
 #i2050 { visibility: hidden; position: absolute; top: 80px; left: 40px; width: 300px; padding: 20px; background: white; border: 1px solid rgb(224, 224, 224); }
 .c2051 { color: rgb(64, 64, 64); }
 .c2052, .c2053 { display: inline-block; padding: 8px; }
