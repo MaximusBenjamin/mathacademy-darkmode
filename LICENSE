@@ -27,3 +27,7 @@ MA Grid (https://github.com/thaske/ma-grid), MIT License, Copyright (c) 2025
 thaske. The theme palette is Catppuccin Macchiato
 (https://github.com/catppuccin/palette), MIT License, Copyright (c) 2021
 Catppuccin.
+
+The bundled Inter font (fonts/inter.woff2), Copyright (c) 2016 The Inter Project
+Authors (https://github.com/rsms/inter), is not covered by the MIT License above.
+It is licensed under the SIL Open Font License 1.1: see fonts/OFL.txt.

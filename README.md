@@ -45,3 +45,8 @@ widget, clear cache).
 | options.*   | settings UI (`chrome.storage.sync`)                         |
 
 See `SPEC.md` for the internal contract.
+
+## Licence
+
+MIT, see `LICENSE`. The bundled [Inter](https://github.com/rsms/inter) font is
+under the SIL Open Font License 1.1, see `fonts/OFL.txt`.
