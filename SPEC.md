@@ -116,7 +116,13 @@ Card: background var(--ctp-mantle), 1px border var(--ctp-surface0), radius 6px.
   - `data-ma-bg`: `card` (white → mantle), `raised` (light grey → surface0),
     `icon` (small picture button, inverted), `paper` (dark drawing or canvas on a
     card we darkened, white behind it)
-  - `data-ma-line`: `soft` / `strong`; `data-ma-shadow`
+    `chosen` (dark grey letter of the chosen answer → blue)
+  - `data-ma-line`: `soft` / `edge` (on surface0 or around an open list) / `strong`;
+    `data-ma-shadow`
+  - `data-ma-maths` on a formula's svg, found by MathJax's structure: `accent`
+    (palette colours), `author` (on a surface that stays light), `plain` (text
+    colour only, where accents are hard to read); its parts have `data-ma-ink`
+    (accent name) or `data-ma-box`
   - `data-ma-text="<palette name>"`: text under 4.5:1, red/green text of the
     site's own (right/wrong), and its greys (`subtext0`)
   - `data-ma-header`: the header row of a task card

@@ -16,6 +16,7 @@ blockquote.c2013 { background-color: rgb(248, 249, 250); border-left: 4px solid 
 .c2021 { position: absolute; left: 160px; top: 40px; color: black; }
 .c2022 { width: 200px; background: white; padding: 4px; }
 .c2023 { width: 30px; height: 30px; background: white url(/img/icon.png) center no-repeat; cursor: pointer; }
+.c2024 { width: 30px; height: 30px; background: url(/img/icon.png) center no-repeat; cursor: pointer; }
 .c2030 { background: white; border: 1px solid rgb(224, 224, 224); padding: 8px; margin: 6px 0; cursor: pointer; }
 .c2031 { display: inline-block; width: 24px; line-height: 24px; text-align: center; border-radius: 12px; border: 1px solid rgb(148, 148, 148); }
 .c2032 { background: rgb(212, 237, 218); border-color: green; }
@@ -36,3 +37,16 @@ blockquote.c2013 { background-color: rgb(248, 249, 250); border-left: 4px solid 
 .c2052, .c2053 { display: inline-block; padding: 8px; }
 .c2052 { background: rgb(9, 107, 183); color: white; }
 .c2053 { background: white; color: rgb(64, 64, 64); border: 1px solid rgb(224, 224, 224); }
+
+.c2060 { display: inline-block; }
+/* Answer dropdowns: the site's rules of December 2026. It still uses the old names for some of these. */
+div.c2070 { display: inline-block; position: relative; vertical-align: middle; margin-top: -3px; user-select: none; }
+div.c2071 { border: 1px solid rgb(204, 204, 204); border-radius: 4px; padding: 4px 22px 4px 7px; white-space: nowrap; text-align: left; margin-top: 3px; margin-bottom: 3px; }
+.c2071:after { position: absolute; content: ""; right: 10px; top: 60%; width: 0; border: 5px solid transparent; border-color: rgb(178, 178, 178) transparent transparent transparent; transform: translate(0%, -60%); }
+div.c2071:hover { background-color: #f2f2f2; }
+div.c2074 { border-color: green; } div.c2074:hover { background-color: #fff; }
+div.c2075 { border-color: red; } div.c2075:hover { background-color: #fff; }
+div.c2076 { border-color: #fed40a; } div.c2076:hover { background-color: #fff; }
+div.c2072 { position: absolute !important; display: block !important; top: 100%; left: 0; right: 0; width: fit-content; border: 1px solid rgb(224, 224, 224); border-top: 0; background: #fff; opacity: 1; visibility: hidden; cursor: default; }
+div.c2073 { display: block !important; padding: 4px 25px 4px 7px; white-space: nowrap; user-select: none; height: fit-content; line-height: normal; text-align: left; }
+div.selected, div.c2073:hover { background-color: #0577c7; color: #fff; }

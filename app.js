@@ -1,12 +1,13 @@
 // Marks what theme.css cannot select by itself. The site gives most classes and
 // ids numbers that change with its releases, so this goes by what an element
 // looks like, never by such a name:
-//   data-ma-bg      near-white surfaces: card | raised | icon | paper
-//   data-ma-line    soft (light borders) | strong (dark ones, on a dark surface)
+//   data-ma-bg      near-white surfaces: card | raised | icon | paper; and chosen
+//   data-ma-line    soft | edge (light borders) | strong (dark ones, on a dark surface)
 //   data-ma-shadow  light shadows
 //   data-ma-text    text that would be hard to read, or whose meaning is its colour
 //   data-ma-type / data-ma-header   task cards (CSS cannot select on label text)
-//   data-ma-ink / data-ma-box       coloured maths
+//   data-ma-maths   formulas sent as SVG: accent | author | plain
+//   data-ma-ink / data-ma-box       coloured parts of formulas
 // It runs from document_start. New nodes are handled in the next animation frame,
 // which comes before they are painted. With the theme off it marks nothing.
 (function () {
@@ -104,7 +105,7 @@
   var SKIP = 'svg, img, picture, canvas, video, audio, iframe, object, embed, math, mjx-mstyle, script, style, link, ' +
     'noscript, template, br, #graph, .calcw, #mam-heatmap';
   // Maths: judged as one piece of text, its insides are left to recolour().
-  var MATHS_BOX = '.mjpage, mjx-container, .mq-math-mode';
+  var MATHS_BOX = '.mjpage, mjx-container, .mq-math-mode, [data-ma-maths]';
   // Tags whose text colour theme.css sets, hiding the site's own.
   var BLANKET = /^(body|div|span|td|p|li|h[1-4])$/;
   // The theme inverts these, so they need a dark page behind them.
@@ -120,7 +121,7 @@
   function ownText(e) {
     if (e.matches(MATHS_BOX)) return true;
     for (var n = e.firstChild; n; n = n.nextSibling) {
-      if (n.nodeType === 3 && /\S/.test(n.data)) return true;
+      if (n.nodeType === 3 ? /\S/.test(n.data) : n.nodeType === 1 && n.hasAttribute('data-ma-maths')) return true;
     }
     return false;
   }
@@ -150,15 +151,23 @@
   }
 
   function surfaceFor(e, cs, bg) {
-    if (!nearWhite(bg)) return null;
-    if (/url\(/.test(cs.backgroundImage) && !/\S/.test(e.textContent)) {
-      return small(cs, 64) ? 'icon' : null; // a button drawn as a picture, or a picture
-    }
+    var picture = /url\(/.test(cs.backgroundImage) && !/\S/.test(e.textContent);
+    // A button drawn as a picture. Without a colour of its own it was made for a
+    // white page as well.
+    if (picture && small(cs, 64) && (nearWhite(bg) || (cs.cursor === 'pointer' && bg && bg[3] === 0))) return 'icon';
+    if (chosenDot(e, cs, bg)) return 'chosen';
+    if (picture || !nearWhite(bg)) return null;
     if (framesDrawing(e)) return null;
     return minOf(bg) >= 0.98 ? 'card' : 'raised';
   }
 
-  var SURFACE = { card: 'mantle', raised: 'surface0', paper: 'white' };
+  // The round letter of the chosen answer: dark grey, so lost on a dark card.
+  function chosenDot(e, cs, bg) {
+    return !!bg && bg[3] === 1 && spreadOf(bg) < 0.03 && maxOf(bg) <= 0.35 && /\S/.test(e.textContent) &&
+      small(cs, 48) && parseFloat(cs.borderTopLeftRadius) >= 0.4 * parseFloat(cs.height) && darkLine(bg);
+  }
+
+  var SURFACE = { card: 'mantle', raised: 'surface0', paper: 'white', chosen: 'blue' };
 
   function lineFor(cs) {
     var sides = ['Top', 'Right', 'Bottom', 'Left'].filter(function (s) {
@@ -222,8 +231,12 @@
       if (name) surface.set(e, name);
       var text = ownText(e);
       var now = text ? parse(cs.color) : null;
+      var line = lineFor(cs), shadow = lightShadow(cs);
       return {
-        e: e, surface: name, line: lineFor(cs), shadow: lightShadow(cs), now: now,
+        e: e, surface: name, line: line, shadow: shadow, now: now,
+        bare: name === 'icon' && bg[3] === 0,
+        // An open list lies over the page with nothing but its line around it.
+        floats: name === 'card' && line === 'soft' && cs.boxShadow === 'none' && /absolute|fixed/.test(cs.position),
         // Plain only because the theme says so for this tag.
         hidden: !!now && BLANKET.test(e.localName) && contrast(now, plain) < 1.02,
       };
@@ -259,8 +272,11 @@
     });
 
     facts.forEach(function (f) {
-      if (f.surface) f.e.setAttribute('data-ma-bg', f.surface);
-      if (f.line === 'soft' || (f.line && luminance(backdrop(f.e)) < 0.18)) f.e.setAttribute('data-ma-line', f.line);
+      // A picture without a background is as good as it was on anything but our dark grey.
+      var under = f.bare && backdrop(f.e);
+      if (f.surface && !(under && (luminance(under) > 0.1 || spreadOf(under) > 0.12))) f.e.setAttribute('data-ma-bg', f.surface);
+      if (f.line === 'soft') f.e.setAttribute('data-ma-line', f.floats || contrast(backdrop(f.e), tone('surface0')) < 1.01 ? 'edge' : 'soft');
+      else if (f.line && luminance(backdrop(f.e)) < 0.18) f.e.setAttribute('data-ma-line', f.line);
       if (f.shadow) f.e.setAttribute('data-ma-shadow', '');
       if (f.text) f.e.setAttribute('data-ma-text', f.text);
     });
@@ -319,11 +335,51 @@
 
   // ---------- coloured maths ----------
 
-  // Only maths: server-rendered SVG (.mjpage) and client-side MathJax. Diagrams
-  // and the mastery map keep the colours they were sent with.
-  var MATHS = '.mjpage [fill]:not([fill="currentColor"]):not([data-ma-ink]),' +
-    '.mjpage [stroke]:not([stroke="currentColor"]):not([stroke="none"]):not([data-ma-ink]),' +
-    'mjx-mstyle[style*="color"]';
+  // Lessons get their maths as SVG made on the server by MathJax. What tells it
+  // from a drawing is the one group around it: everything in the text's colour, no
+  // outline, and upside down, since fonts count upwards. Two of these will do, so
+  // that a small change there does not lose us all maths.
+  function isMaths(svg) {
+    if (svg.closest('#graph, .calcw, #mam-heatmap')) return false;
+    if (svg.closest('.mjpage, mjx-container')) return true;
+    return Array.prototype.some.call(svg.children, function (g) {
+      function own(name) { return /^currentcolor$/i.test(g.getAttribute(name) || ''); }
+      return g.localName === 'g' && own('fill') && own('stroke') &&
+        (g.getAttribute('stroke-width') === '0' ||
+          /^(matrix\(1[ ,]+0[ ,]+0[ ,]+-1|scale\(1[ ,]+-1)/.test(g.getAttribute('transform') || '') ||
+          /ex$/.test(svg.getAttribute('width') || ''));
+    });
+  }
+
+  // Stamps new formulas. Their parents hold the text colour, so they need a look
+  // too, and so does a white sheet that was taken for the paper of a drawing.
+  function findMaths(roots, list) {
+    var found = [];
+    function stampMaths(svg) {
+      if (svg.hasAttribute('data-ma-maths') || (svg.parentElement && svg.parentElement.closest('svg')) || !isMaths(svg)) return;
+      svg.setAttribute('data-ma-maths', '');
+      found.push(svg);
+    }
+    each(roots, 'svg', stampMaths);
+    roots.forEach(function (r) {
+      var svg = r.parentElement && r.parentElement.closest('svg');
+      if (svg) stampMaths(svg);
+    });
+    found.forEach(function (svg) {
+      var top = null;
+      for (var p = svg.parentElement; p && p !== html && !list.has(p); p = p.parentElement) {
+        if (p.matches(SKIP)) return;
+        if (nearWhite(parse(getComputedStyle(p).backgroundColor))) top = p;
+      }
+      if (top) collect(top, list);
+      else if (svg.parentElement) list.add(svg.parentElement);
+    });
+  }
+
+  // The coloured parts, in SVG and in MathJax's own elements.
+  var MATHS = ['fill', 'stroke'].map(function (a) {
+    return '[data-ma-maths] [' + a + ']:not([' + a + '="currentColor"], [' + a + '="none"], [data-ma-ink])';
+  }).join() + ', mjx-mstyle[style*="color"]';
 
   // Palette accent for a text colour too dark to read, else null. Luminance
   // 0.373 gives 4.5:1 on --ctp-surface0, the highlight box.
@@ -342,18 +398,43 @@
   }
 
   function recolour(n) {
-    // On a box that stays light, the colours the author chose are the right ones.
-    if (n.closest('[data-ma-text="crust"], [data-ma-text="black"]')) return;
-    var ink = null, box = false;
-    if (n.localName === 'mjx-mstyle') {
-      ink = inkFor(n.style.color);
-      box = lightBox(n.style.backgroundColor);
-    } else if (n.localName === 'rect' && n.hasAttribute('fill') && n.getAttribute('stroke') === 'none') {
-      box = lightBox(n.getAttribute('fill'));
-    } else {
-      var fill = n.getAttribute('fill');
-      ink = inkFor(fill && fill !== 'none' ? fill : n.getAttribute('stroke'));
+    if (n.localName === 'mjx-mstyle') return;
+    if (n.localName === 'rect' && n.hasAttribute('fill') && n.getAttribute('stroke') === 'none') {
+      if (lightBox(n.getAttribute('fill'))) n.setAttribute('data-ma-box', '');
+      return;
     }
+    var ink = inkFor(inkOf(n));
+    if (ink) n.setAttribute('data-ma-ink', ink);
+  }
+
+  function inkOf(n) {
+    var fill = n.getAttribute('fill');
+    return fill && fill !== 'none' ? fill : n.getAttribute('stroke');
+  }
+
+  // Which colours a formula gets depends on what it stands on, and that changes:
+  // accents on our dark surfaces, the author's own where it stays light, and one
+  // plain colour where the accents would be hard to read (the blue of a choice).
+  function tint(svg, backdrop) {
+    var bg = backdrop(svg.parentElement), how = 'accent';
+    if (luminance(bg) > 0.4) how = 'author';
+    else if (Array.prototype.some.call(svg.querySelectorAll('[fill], [stroke]'), function (n) {
+      if (n.localName === 'rect' && n.getAttribute('stroke') === 'none') return false;
+      var name = n.getAttribute('data-ma-ink');
+      var c = name ? tone(name) : rgbOf(inkOf(n));
+      return !!c && contrast(c, bg) < READABLE;
+    })) how = 'plain';
+    if (svg.getAttribute('data-ma-maths') !== how) svg.setAttribute('data-ma-maths', how);
+  }
+
+  function tintStyled(n, backdrop) {
+    n.removeAttribute('data-ma-ink');
+    n.removeAttribute('data-ma-box');
+    // On a box that stays light, the colours the author chose are the right ones.
+    var bg = backdrop(n.parentElement);
+    if (luminance(bg) > 0.4) return;
+    var ink = inkFor(n.style.color), box = lightBox(n.style.backgroundColor);
+    if (ink && contrast(tone(ink), box ? tone('surface0') : bg) < READABLE) ink = 'plain';
     if (ink) n.setAttribute('data-ma-ink', ink);
     if (box) n.setAttribute('data-ma-box', '');
   }
@@ -403,10 +484,20 @@
     shallow.clear();
     if (!on || !(roots.length || list.size)) return;
 
+    findMaths(roots, list);
     each(roots, '.taskHeader > span, [id^="task-"] > div > span', stamp);
     var backdrop = paint(Array.from(list));
     keepPaper(roots, backdrop);
     each(roots, MATHS, recolour);
+    var formulas = new Set();
+    function add(e) { formulas.add(e); }
+    each(roots, '[data-ma-maths], mjx-mstyle[style*="color"]', add);
+    list.forEach(function (e) {
+      if (ownText(e)) Array.prototype.forEach.call(e.querySelectorAll(':scope > [data-ma-maths]'), add);
+    });
+    formulas.forEach(function (e) {
+      if (e.localName === 'mjx-mstyle') tintStyled(e, backdrop); else tint(e, backdrop);
+    });
   }
 
   // The parts of a style attribute that can change what we decided.
@@ -436,6 +527,7 @@
 
   // Styles that only apply under the pointer: look again at what it enters and leaves.
   var hovered = [];
+  var reacted = new WeakSet();
   function onPointer(ev) {
     var chain = [];
     for (var e = ev.type === 'pointerover' ? ev.target : null; e && e !== document.body && e !== html; e = e.parentElement) {
@@ -445,9 +537,11 @@
     var left = hovered.filter(function (x) { return chain.indexOf(x) === -1; });
     hovered = chain;
     entered.concat(left).forEach(function (x) {
-      // Only what reacts to the pointer, or just turned white.
-      var cs = getComputedStyle(x);
-      if (!marked(x) && cs.cursor !== 'pointer' && !nearWhite(parse(cs.backgroundColor))) return;
+      // Only what reacts to the pointer or has a colour of its own, which can be
+      // new. What we looked at because of that is looked at again when left.
+      var cs = getComputedStyle(x), bg = parse(cs.backgroundColor);
+      if (!marked(x) && cs.cursor !== 'pointer' && !(bg && bg[3] > 0) && !reacted.has(x)) return;
+      reacted.add(x);
       queue(x, large(x));
     });
   }
@@ -484,7 +578,7 @@
     document.removeEventListener('transitionend', onFadeEnd, true);
     document.removeEventListener('pointerover', onPointer, true);
     html.removeEventListener('pointerleave', onPointer);
-    var all = MARKS.concat('data-ma-type', 'data-ma-header', 'data-ma-ink', 'data-ma-box');
+    var all = MARKS.concat('data-ma-type', 'data-ma-header', 'data-ma-maths', 'data-ma-ink', 'data-ma-box');
     Array.prototype.forEach.call(document.querySelectorAll('[' + all.join('], [') + ']'), function (e) {
       all.forEach(function (a) { e.removeAttribute(a); });
     });

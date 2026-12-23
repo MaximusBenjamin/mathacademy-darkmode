@@ -34,6 +34,8 @@ const OLD = {
   i358: 'estimatedCompletionDetails', i473: 'helpMenu', c525: 'helpMenu-item', i406: 'flagContentDialog-submitButton',
   i403: 'flagContentDialog-cancelButton', i1076: 'supportDialog-closeButton', i1236: 'xpGoalsDialog-submitButton',
   i1234: 'xpGoalsDialog-cancelButton', i223: 'courseDialog-submitButton', i219: 'courseDialog-cancelButton',
+  // lesson page
+  c2060: 'mjpage', c2070: 'selectList', c2071: 'selectListFrame', c2072: 'selectListOptions', c2073: 'selectListOption',
 };
 const NUMBERED = /\b[ci]\d+\b/g;
 function random(seed) {
@@ -188,6 +190,8 @@ const IN_PAGE = `(() => {
   const name = (e) => e.localName + (e.id ? '#' + e.id : '') + (e.className && e.className.trim ? '.' + e.className.trim().replace(/\\s+/g, '.') : '');
   const seen = (e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && r.width > 0 && r.height > 0; };
   window.T = {
+    // Time for the page to react, and then frames in which the extension has worked.
+    settle: async (ms = 60) => { await new Promise((r) => setTimeout(r, ms)); for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)); },
     ratio: (e) => ratio(rgba(getComputedStyle(e).color), behind(e)),
     behind, lum, rgba,
     // Every visible text under 4.5, and every visible white surface not marked data-keep.
@@ -205,7 +209,25 @@ const IN_PAGE = `(() => {
           if (!(e.getBoundingClientRect().width <= 20 && !e.textContent.trim())) white.push(name(e));
         }
       }
+      for (const m of window.T.maths()) {
+        texts++; if (m.keep && !m.plain) continue; // the author's colours on a tint of the site's
+        worst = Math.min(worst, m.ratio);
+        if (m.ratio < 4.5) dim.push('maths in ' + m.where + ' ' + m.colour + ' ' + m.ratio.toFixed(2));
+      }
       return { texts, worst: +worst.toFixed(2), dim, white };
+    },
+    // Every visible glyph, line and fraction bar of formulas sent as SVG, against what is behind it.
+    maths() {
+      return [...document.querySelectorAll('svg:has(use)')].filter((s) => seen(s)).flatMap((s) => {
+        const box = s.querySelector('rect[fill="lightgray"]');
+        const bg = box ? rgba(getComputedStyle(box).fill) : behind(s.parentElement);
+        const at = s.closest('[data-t]');
+        return [...s.querySelectorAll('use, line, rect:not([fill])')].map((g) => {
+          const c = getComputedStyle(g)[g.localName === 'line' ? 'stroke' : 'fill'];
+          return { where: at ? at.dataset.t : name(s.parentElement), colour: c, ratio: ratio(rgba(c), bg), keep: !!s.closest('[data-keep]'),
+            plain: g.parentElement.closest('[fill]').getAttribute('fill') === 'currentColor' };
+        });
+      });
     },
     // Show every popup, menu and dialog the way the site does: by inline style.
     showAll() {
@@ -274,11 +296,10 @@ async function readable(palette) {
     await settings(look);
     for (const page of ['dashboard', 'lesson']) {
       for (const names of Object.keys(NAMES)) {
-        if (page === 'lesson' && names === 'old') continue; // it never had other names
         const t = await load(page, names);
         const closed = await t.ev(() => T.faults());
         if (!look.mamText) await t.shot(`${page}-${names}-${look.mamPalette || 'macchiato'}`);
-        await t.ev(() => { T.showAll(); return new Promise((r) => setTimeout(r, 200)); });
+        await t.ev(() => { T.showAll(); return T.settle(200); });
         const all = await t.ev(() => T.faults());
         const bad = [...new Set([...closed.dim, ...closed.white, ...all.dim, ...all.white])];
         check(`readable: ${page}, ${names} names, ${lookName(look)}`, !bad.length && all.texts > 25,
@@ -339,9 +360,9 @@ async function lessonParts() {
   check('black table lines stay visible', await style('.c2018, table[class] td', 'borderTopColor') === 'rgb(110, 115, 141)');
   check('photo frame untouched', await mark('photoFrame') === null);
   check('dark drawing and canvas on a dark card get paper', await mark('bareDrawing') === 'paper' && await mark('canvas') === 'paper');
-  check('picture button is inverted', await mark('icon') === 'icon');
+  check('picture buttons are inverted on dark grey, not on answer colours', [await mark('icon'), await mark('arrow'), await mark('arrowOnGreen'), await mark('arrowOnBlue')].join() === 'icon,icon,,');
   const answers = await t.ev(() => ['right', 'wrong', 'selected', 'chosen'].map((n) => { const e = document.querySelector(`[data-t=${n}]`); return getComputedStyle(n === 'chosen' ? e.firstElementChild : e).backgroundColor; }));
-  check('answer colours unchanged', answers.join() === 'rgb(212, 237, 218),rgb(242, 222, 222),rgb(5, 119, 199),rgb(64, 64, 64)', answers);
+  check('answer colours unchanged, the letter of the chosen one in blue', answers.join() === 'rgb(212, 237, 218),rgb(242, 222, 222),rgb(5, 119, 199),rgb(138, 173, 244)', answers);
   check('right/wrong lines unchanged', await style('[data-t=rightLine]', 'borderTopColor') === 'rgb(0, 128, 0)' && await style('[data-t=wrong]', 'borderTopColor') === 'rgb(255, 0, 0)');
   check('Correct is green, Incorrect red, side notes muted', [await style('[data-t=correct]', 'color'), await style('[data-t=incorrect]', 'color'), await style('[data-t=muted]', 'color')].join() === 'rgb(166, 218, 149),rgb(237, 135, 150),rgb(165, 173, 203)');
   check('lesson maths: red, blue, gold on a dark card, author\'s black on a light box',
@@ -353,7 +374,7 @@ async function lessonParts() {
 
   // Things that change after loading.
   const after = await t.ev(async () => {
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const wait = T.settle;
     const q = (n) => document.querySelector(`[data-t="${n}"]`);
     const cls = (n, i) => q(n).classList[i];
     const out = {};
@@ -379,11 +400,100 @@ async function lessonParts() {
 
   // White only under the pointer.
   const at = await t.ev(() => { const e = document.querySelector('[data-t=rightLine]'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + 20, r.top + 10]; });
-  await t.tab('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] }); await sleep(150);
+  await t.tab('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] }); await t.ev(() => T.settle(150));
   const hover = await t.ev(() => { const e = document.querySelector('[data-t=rightLine]'); return [e.matches(':hover'), getComputedStyle(e).backgroundColor, T.ratio(e.firstElementChild) >= 4.5]; });
   check('white under the pointer is dark too', JSON.stringify(hover) === '[true,"rgb(30, 32, 48)",true]', hover);
-  await t.tab('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 }); await sleep(150);
+  await t.tab('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 }); await t.ev(() => T.settle(150));
   check('and is left as it was after', await mark('rightLine') === null);
+  await t.close();
+}
+
+// Coloured maths and answer dropdowns, by the names of then, of now and of tomorrow.
+async function questions() {
+  const ACCENTS = {
+    macchiato: { red: 'rgb(237, 135, 150)', blue: 'rgb(138, 173, 244)', green: 'rgb(166, 218, 149)', orange: 'rgb(255, 165, 0)', purple: 'rgb(198, 160, 246)', black: 'rgb(238, 212, 159)' },
+    fusion: null, // read from the theme below
+  };
+  for (const palette of ['macchiato', 'fusion']) {
+    await settings(palette === 'fusion' ? { mamPalette: 'fusion' } : {});
+    for (const names of ['old', 'current', 'random1']) {
+      const is = `${names} names, ${palette}`;
+      const t = await load('lesson', names);
+      const want = ACCENTS[palette] || await t.ev(() => {
+        const p = document.createElement('i'); document.body.appendChild(p);
+        const v = (n) => { p.style.color = `var(--ctp-${n})`; return getComputedStyle(p).color; };
+        const o = { red: v('red'), blue: v('blue'), green: v('green'), orange: 'rgb(255, 165, 0)', purple: v('mauve'), black: v('yellow') };
+        p.remove(); return o;
+      });
+      const inks = (where) => t.ev((w) => Object.fromEntries(['red', 'blue', 'green', 'orange', 'purple', 'black'].map((c) => [c, getComputedStyle(document.querySelector(`[data-t=${w}] g[fill="${c}"] use`)).fill])), where);
+      const lowest = (where) => t.ev((w) => Math.min(...T.maths().filter((m) => m.where === w).map((m) => +m.ratio.toFixed(2))), where);
+      const got = await inks('colours');
+      check(`coloured maths in palette colours: ${is}`, JSON.stringify(got) === JSON.stringify(want), got);
+      const low = {};
+      for (const w of ['colours', 'boxed', 'struck', 'matrix', 'selectedMaths']) low[w] = await lowest(w);
+      check(`  each colour, box, strike and matrix at 4.5:1 or more: ${is}`, Object.values(low).every((v) => v >= 4.5), low);
+      check(`  the author's colours on a right answer, a drawing left alone: ${is}`, (await inks('rightMaths')).blue === 'rgb(0, 0, 255)' &&
+        await t.ev(() => { const r = document.querySelector('[data-t=figure] rect'); return getComputedStyle(r).fill + getComputedStyle(r).stroke; }) === 'rgb(0, 0, 255)rgb(128, 0, 128)' &&
+        await t.ev(() => !document.querySelector('[data-t=matrix] [data-ma-bg]')));
+
+      const state = () => t.ev(() => {
+        const o = {};
+        for (const n of ['closed', 'closedBlue', 'closedRight', 'closedWrong', 'closedOff', 'list', 'option0', 'option1', 'option2', 'option3', 'option4', 'sheet', 'only']) {
+          const e = document.querySelector(`[data-t=${n}]`), m = T.maths().filter((x) => x.where === n);
+          o[n] = [Math.max(...T.behind(e.firstElementChild && n.startsWith('closed') ? e.firstElementChild : e)) < 226 ? 'dark' : 'WHITE',
+            Math.min(...m.map((x) => x.ratio), ...([...e.childNodes].some((c) => c.nodeType === 3 && c.data.trim()) ? [T.ratio(e)] : [])).toFixed(2)];
+        }
+        return o;
+      });
+      const ok = (s) => Object.values(s).every(([bg, r]) => bg === 'dark' && r >= 4.5);
+      const rest = await state();
+      check(`dropdown, closed and open list: ${is}`, ok(rest), rest);
+      const lines = await t.ev(() => ['closedRight', 'closedWrong', 'closedOff'].map((n) => getComputedStyle(document.querySelector(`[data-t=${n}] > div`)).borderTopColor));
+      check(`  right, wrong and not yet keep their edge: ${is}`, lines.join() === 'rgb(0, 128, 0),rgb(255, 0, 0),rgb(254, 212, 10)', lines);
+      if (names !== 'current') await t.shot(`dropdown-${names}-${palette}`);
+      const bad = [];
+      for (const n of ['closed', 'closedBlue', 'closedRight', 'option0', 'option1', 'option2', 'option3', 'option4', 'only']) {
+        const at = await t.ev((s) => { const e = document.querySelector(`[data-t=${s}]`); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + 12, r.top + r.height / 2]; }, n);
+        await t.tab('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] }); await t.ev(() => T.settle());
+        const on = await t.ev((s, x, y) => document.querySelector(`[data-t=${s}]`).contains(document.elementFromPoint(x, y)), n, ...at);
+        const s = await state();
+        if (!on || !ok(s)) bad.push([n, on, Object.entries(s).filter(([, [bg, r]]) => bg !== 'dark' || r < 4.5)]);
+        if (n === 'option3' && names === 'random1') await t.shot(`dropdown-hover-${palette}`);
+      }
+      check(`  under the pointer, one by one: ${is}`, !bad.length, bad.length ? bad : undefined);
+      await t.tab('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 }); await t.ev(() => T.settle());
+      check(`  and as before after it: ${is}`, JSON.stringify(await state()) === JSON.stringify(rest));
+
+      // Choosing: the site moves the mark and writes the choice into the closed box.
+      const chosen = await t.ev(async () => {
+        const q = (n) => document.querySelector(`[data-t=${n}]`);
+        const wait = () => T.settle();
+        q('option1').classList.remove('selected'); q('option3').classList.add('selected');
+        q('closed').firstElementChild.innerHTML = q('option3').innerHTML; await wait();
+        const low = (n) => Math.min(...T.maths().filter((x) => x.where === n).map((x) => x.ratio));
+        const out = [low('option1'), low('option3'), low('closed')];
+        const list = q('list'); list.style.visibility = 'hidden'; await wait(); list.style.visibility = 'visible'; await wait();
+        const late = document.createElement('div'); late.style.background = '#fff'; late.dataset.t = 'late'; late.innerHTML = q('option2').innerHTML;
+        q('line').appendChild(late); await wait();
+        // A list that was made while hidden, with nothing but maths in it.
+        const attic = document.createElement('div'); attic.style.display = 'none';
+        attic.innerHTML = '<div style="background: #fff" data-t="attic">' + q('option0').innerHTML + '</div>';
+        q('line').appendChild(attic); await wait(); attic.style.display = 'block'; await wait();
+        out.push(low('option0'), low('late'), low('attic'));
+        return out.map((v) => +v.toFixed(2)).concat([late, attic.firstChild].map((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)' ? 'WHITE' : 'dark').join());
+      });
+      check(`  after choosing and in new questions: ${is}`, chosen[6] === 'dark,dark' && chosen.slice(0, 6).every((v) => v >= 4.5), chosen);
+      await t.close();
+    }
+  }
+  // Same place and size as without the theme's marks, apart from the font.
+  await settings({});
+  const t = await load('lesson', 'random1');
+  const sizes = () => t.ev(() => ['closed', 'closedBlue', 'list', 'option2', 'sheet'].map((n) => { const e = document.querySelector(`[data-t=${n}]`), s = getComputedStyle(e); return [n, s.position, s.zIndex, s.top, s.left, s.display].join(' ') + ' ' + [...e.querySelectorAll('svg')].map((g) => getComputedStyle(g).verticalAlign + g.getAttribute('height')).length; }).join('; '));
+  const on = await sizes();
+  await settings({ mamTheme: false }); await sleep(200);
+  const off = await sizes();
+  check('dropdown: placed as the site places it', on.replace(/[\d.]+px/g, '') === off.replace(/[\d.]+px/g, ''), on);
   await t.close();
 }
 
@@ -525,7 +635,7 @@ async function generated() {
 
 const suites = {
   macchiato: () => readable('macchiato'), fusion: () => readable('fusion'),
-  sameLook, lessonParts, noFlash, themeOff, heatmap, generated, quiet,
+  sameLook, lessonParts, questions, noFlash, themeOff, heatmap, generated, quiet,
 };
 
 async function run(names) {
@@ -546,7 +656,7 @@ async function runAll() {
     c.stdout.on('data', (d) => { out += d; });
     c.on('close', (code) => { process.stdout.write(out); if (code) failed++; done(); });
   });
-  await Promise.all([child(['macchiato']), child(['fusion']), child(['sameLook', 'lessonParts', 'noFlash', 'themeOff']), child(['heatmap', 'generated'])]);
+  await Promise.all([child(['macchiato']), child(['fusion']), child(['sameLook', 'lessonParts', 'noFlash', 'themeOff']), child(['heatmap', 'generated']), child(['questions'])]);
   await child(['quiet']);
 }
 

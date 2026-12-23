@@ -329,15 +329,11 @@ html:not([data-mam-off]) option {
 
 /* MathAcademy's answer dropdowns are custom divs, not native selects. When a
  * dropdown opens, .selectListOptions is moved directly under <body>, where
- * the site's select-list.css gives it an explicit white background. */
+ * the site's select-list.css gives it an explicit white background. No border
+ * colour here for the box: green, red or yellow says how the answer was. */
 html:not([data-mam-off]) .selectListFrame,
 html:not([data-mam-off]) .selectListFrameDisabled {
   background-color: var(--ctp-surface0) !important;
-  border-color: var(--ctp-surface1) !important;
-}
-
-html:not([data-mam-off]) .selectListFrame:hover {
-  background-color: var(--ctp-surface1) !important;
 }
 
 html:not([data-mam-off]) .selectListOptions {
@@ -347,7 +343,11 @@ html:not([data-mam-off]) .selectListOptions {
 
 html:not([data-mam-off]) .selectListOption:hover,
 html:not([data-mam-off]) .selectListOption.selected {
-  background-color: var(--ctp-surface1) !important;
+  background-color: var(--ctp-surface0) !important;
+}
+
+html:not([data-mam-off]) .selectListOption.selected {
+  box-shadow: inset 3px 0 var(--ctp-blue) !important;
 }
 
 /* ------------------------------------------- hover popups, menus, dialogs */
@@ -760,47 +760,17 @@ html:not([data-mam-off]) mstyle[mathbackground="gainsboro" i] {
   background-color: var(--ctp-surface0) !important;
 }
 
-/* IMPORTANT: lesson math is pre-rendered SERVER-SIDE to SVG (mathjax-node-page,
- * wrapped in .mjpage), so \color{} emphasis is an SVG fill="blue|green|…"
- * attribute — the color rules above only reach MathJax's hidden CHTML copies
- * and never touched the visible glyphs. Override the SVG fill directly, scoped
- * to .mjpage so the mastery-map graph and other SVGs are untouched. The site's
- * red #FF0000, blue #0000FF and green #008000 are all under 4.5:1 here, so they
- * take the palette accents. */
-html:not([data-mam-off]) .mjpage:where(:not([data-ma-text="crust"], [data-ma-text="black"])) [fill="red"] {
-  fill: var(--ctp-red) !important;
-}
-
-html:not([data-mam-off]) .mjpage:where(:not([data-ma-text="crust"], [data-ma-text="black"])) [fill="blue"] {
-  fill: var(--ctp-blue) !important;
-}
-
-html:not([data-mam-off]) .mjpage:where(:not([data-ma-text="crust"], [data-ma-text="black"])) [fill="green"] {
-  fill: var(--ctp-green) !important;
-}
-
-/* Non-emphasized lesson glyphs are fill="currentColor" and follow the light body
- * text, but bold vectors, plain numbers, fraction bars, etc. ship as an explicit
- * fill="black" — literal black, invisible on dark. These are the author's default
- * emphasis (alongside the red/blue component colours), so give them a distinct
- * gold rather than the plain body colour, which would blend into the prose. Yellow
- * over peach: peach is too close to the lesson red. Scoped to .mjpage (the #graph
- * mastery map has its own black-text rule). On a box that stays light (data-ma-text
- * crust or black, from app.js) the author's colours are kept, here and above. */
-html:not([data-mam-off]) .mjpage:where(:not([data-ma-text="crust"], [data-ma-text="black"])) [fill="black"] {
-  fill: var(--ctp-yellow) !important;
-}
-
-/* Worked-example highlight boxes (\bbox) render as an SVG <rect fill="lightgray">
- * behind the emphasized glyph — a bright box on the dark page. surface0 still
- * reads as a highlight and keeps every accent at 4.5:1 or better on it. */
-html:not([data-mam-off]) .mjpage:where(:not([data-ma-text="crust"], [data-ma-text="black"])) rect[fill="lightgray"] {
-  fill: var(--ctp-surface0) !important;
-}
-
-/* Every other dark maths colour (purple, #0000ff, navy...) and light box: CSS
- * cannot tell dark from light, so app.js stamps data-ma-ink with the closest
- * accent, or data-ma-box. */
+/* IMPORTANT: lesson math is pre-rendered SERVER-SIDE to SVG, so \color{} emphasis
+ * is a fill="blue|green|…" attribute — the color rules above never touch it.
+ * app.js finds these formulas by their structure (their class has no lasting
+ * name) and sets data-ma-maths by what they stand on:
+ *   accent  our dark surfaces: palette colours
+ *   author  a surface that stays light: the colours as sent
+ *   plain   a colour on which the accents are hard to read: all in the text colour
+ * data-ma-ink is the closest accent for each part too dark to read. Glyphs with
+ * fill="currentColor" follow the body text. Literal black (bold vectors, plain
+ * numbers, fraction bars) is the author's default emphasis: gold, which stands
+ * apart from the prose and, unlike peach, from the lesson red. */
 html:not([data-mam-off]) [data-ma-ink="red"] { --ma-ink: var(--ctp-red); }
 html:not([data-mam-off]) [data-ma-ink="peach"] { --ma-ink: var(--ctp-peach); }
 html:not([data-mam-off]) [data-ma-ink="yellow"] { --ma-ink: var(--ctp-yellow); }
@@ -810,21 +780,35 @@ html:not([data-mam-off]) [data-ma-ink="blue"] { --ma-ink: var(--ctp-blue); }
 html:not([data-mam-off]) [data-ma-ink="mauve"] { --ma-ink: var(--ctp-mauve); }
 html:not([data-mam-off]) [data-ma-ink="subtext0"] { --ma-ink: var(--ctp-subtext0); }
 
-html:not([data-mam-off]) .mjpage [data-ma-ink][fill]:not([fill="none"]) {
+html:not([data-mam-off]) [data-ma-maths="accent"] [data-ma-ink][fill]:not([fill="none"]) {
   fill: var(--ma-ink) !important;
 }
 
 /* Strike-throughs and frames (\cancel, \boxed) are drawn with stroke. */
-html:not([data-mam-off]) .mjpage [data-ma-ink][stroke]:not([stroke="none"]) {
+html:not([data-mam-off]) [data-ma-maths="accent"] [data-ma-ink][stroke]:not([stroke="none"]) {
   stroke: var(--ma-ink) !important;
+}
+
+html:not([data-mam-off]) [data-ma-maths="plain"] [fill]:not([fill="none"], rect[stroke="none"]) {
+  fill: currentColor !important;
+}
+
+html:not([data-mam-off]) [data-ma-maths="plain"] [stroke]:not([stroke="none"]) {
+  stroke: currentColor !important;
+}
+
+/* Highlight boxes (\bbox) are a light <rect> behind the glyphs. surface0 still
+ * reads as a highlight and keeps every accent at 4.5:1 or better on it. */
+html:not([data-mam-off]) [data-ma-maths]:not([data-ma-maths="author"]) rect[data-ma-box] {
+  fill: var(--ctp-surface0) !important;
 }
 
 html:not([data-mam-off]) mjx-mstyle[data-ma-ink] {
   color: var(--ma-ink) !important;
 }
 
-html:not([data-mam-off]) .mjpage rect[data-ma-box] {
-  fill: var(--ctp-surface0) !important;
+html:not([data-mam-off]) mjx-mstyle[data-ma-ink="plain"] {
+  color: inherit !important;
 }
 
 html:not([data-mam-off]) mjx-mstyle[data-ma-box] {
@@ -1226,6 +1210,11 @@ html:not([data-mam-off]) [data-ma-bg="icon"]:not(#ma#ma) {
   filter: invert(1) hue-rotate(180deg) !important;
 }
 
+/* The letter of the chosen answer. */
+html:not([data-mam-off]) [data-ma-bg="chosen"]:not(#ma#ma) {
+  background-color: var(--ctp-blue) !important;
+}
+
 /* A graph in dark ink on a card that is dark now. */
 html:not([data-mam-off]) [data-ma-bg="paper"]:not(#ma#ma) {
   background-color: var(--ctp-white) !important;
@@ -1235,7 +1224,8 @@ html:not([data-mam-off]) [data-ma-line="soft"]:not(#ma#ma) {
   border-color: var(--ctp-surface0) !important;
 }
 
-html:not([data-mam-off]) [data-ma-bg="raised"][data-ma-line="soft"]:not(#ma#ma) {
+/* On a raised surface, and around a list that lies open over the page. */
+html:not([data-mam-off]) [data-ma-line="edge"]:not(#ma#ma) {
   border-color: var(--ctp-surface1) !important;
 }
 

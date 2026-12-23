@@ -62,10 +62,11 @@ The user prefers seeing a change simulated on the real logged-in site before it 
 
 ## Lesson math rendering — the big gotcha
 
-MathAcademy pre-renders **lesson** math **server-side to SVG** (`.mjpage` wrapper). Color
+MathAcademy pre-renders **lesson** math **server-side to SVG** (wrapper once `.mjpage`, now a
+numbered class; app.js finds it by structure and stamps `data-ma-maths` on the svg). Color
 emphasis is an SVG **`fill` attribute**, NOT a CSS `color` — so `[style*="color:…"]` rules
 only hit MathJax's invisible CHTML copies and never touch the visible glyphs. Override the
-fill directly, **scoped to `.mjpage`** (the `#graph` mastery map is a separate SVG with its
+fill directly, **scoped to `[data-ma-maths]`** (the `#graph` mastery map is a separate SVG with its
 own rules — don't let math rules leak into it):
 
 | `fill` | meaning | our treatment |
@@ -73,7 +74,7 @@ own rules — don't let math rules leak into it):
 | `currentColor` | ordinary glyphs | follows the light body text — leave alone |
 | `black` | bold vectors, plain numbers, fraction bars (author's default emphasis) | → `--ctp-yellow` (gold), so it stays distinct from body text |
 | `red` / `blue` / `green` | component emphasis | → `--ctp-red` / `--ctp-blue` / `--ctp-green` |
-| any other dark colour | author's `\color` | app.js stamps `data-ma-ink` → closest accent |
+| any other dark colour | author's `\color` | → closest accent (app.js stamps all of these as `data-ma-ink`) |
 | `lightgray` (a `<rect>`) | `\bbox` highlight box | → `--ctp-surface0` |
 
 **Different surface, different pipeline:** the **placement/diagnostic exam** renders math
