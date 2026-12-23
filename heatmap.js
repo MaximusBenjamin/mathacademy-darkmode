@@ -16,10 +16,19 @@
 
   var DAY_MS = 24 * 60 * 60 * 1000;
   var THREE_YEARS_MS = 3 * 365 * DAY_MS;
-  var MAX_PAGES = 200;
+  var MAX_PAGES = 1000;               // safety stop; three years is a few hundred
   var SLEEP_MS = 200;
-  var ACT_KEY = 'mamActivities';
-  var SYNC_KEY = 'mamLastSync';
+  var PAD_STEP_MS = 2 * 60 * 60 * 1000;
+  var MIN_STEP_MS = 60 * 1000;
+  var MAX_PAD_MS = 28 * 60 * 60 * 1000; // no two time zones are further apart
+  var MAX_REPEATS = 10;               // tasks a page may repeat before the cursor is tightened
+  // The site refuses requests without its API version (426). Fixed on purpose:
+  // the number names the answer format this code reads.
+  var REQUEST = { credentials: 'include', headers: { 'X-Client-API-Version': '3' } };
+  var OLD_KEY = 'mamActivities';   // 0.2.1 and older: one history for everyone. Read, never written.
+  var HISTORY = 'mamHistory:';     // + account id: that account's complete history
+  var RELOAD = 'mamReload:';       // + account id: a full load still under way
+  var ACCOUNT_KEY = 'mamAccount';  // account whose history was last saved
   var STAT_DEFS = [
     ['streak', 'Current Streak'],
     ['longest', 'Longest Streak'],
@@ -36,20 +45,19 @@
     typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
 
   var store = {
-    get: function (key) {
+    all: function () {
       if (hasChromeLocal) {
         return new Promise(function (resolve) {
-          chrome.storage.local.get(key, function (items) {
-            resolve(items ? items[key] : undefined);
-          });
+          chrome.storage.local.get(null, function (items) { resolve(items || {}); });
         });
       }
+      var items = {};
       try {
-        var raw = localStorage.getItem(key);
-        return Promise.resolve(raw == null ? undefined : JSON.parse(raw));
-      } catch (e) {
-        return Promise.resolve(undefined);
-      }
+        Object.keys(localStorage).forEach(function (k) {
+          if (k.indexOf('mam') === 0) items[k] = JSON.parse(localStorage.getItem(k));
+        });
+      } catch (e) { /* unreadable — treat as empty */ }
+      return Promise.resolve(items);
     },
     set: function (obj) {
       if (hasChromeLocal) {
@@ -62,6 +70,15 @@
           localStorage.setItem(k, JSON.stringify(obj[k]));
         });
       } catch (e) { /* quota — nonfatal */ }
+      return Promise.resolve();
+    },
+    remove: function (key) {
+      if (hasChromeLocal) {
+        return new Promise(function (resolve) {
+          chrome.storage.local.remove(key, resolve);
+        });
+      }
+      localStorage.removeItem(key);
       return Promise.resolve();
     },
   };
@@ -87,14 +104,15 @@
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
 
+  // Dates are built at noon: some time zones skip midnight when clocks change.
   // Parse yyyy-mm-dd as a LOCAL date (new Date('yyyy-mm-dd') would be UTC).
   function parseKey(key) {
     var p = key.split('-');
-    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12);
   }
 
   function startOfDay(d) {
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
   }
 
   function mondayOf(d) {
@@ -103,13 +121,17 @@
     return x;
   }
 
-  // The API's 'completed' timestamps end with a bogus "Z" but are LOCAL time;
-  // strip the Z so Date.parse interprets them as local. Cached values are epoch ms.
-  function parseCompletedMs(value) {
-    if (typeof value === 'number') return value;
-    if (typeof value !== 'string') return NaN;
-    var s = value.charAt(value.length - 1) === 'Z' ? value.slice(0, -1) : value;
-    return Date.parse(s);
+  // The day a task counts for: the site's own date, as written. Its trailing "Z"
+  // is bogus (the time is the account's local time), so it is never converted.
+  // Numbers are the epoch ms saved by 0.2.1 and older.
+  function dayOf(completed) {
+    if (typeof completed === 'number') return dateKey(new Date(completed));
+    var m = typeof completed === 'string' && /^\d{4}-\d{2}-\d{2}/.exec(completed);
+    return m ? m[0] : null;
+  }
+
+  function cutoffDay() {
+    return dateKey(new Date(Date.now() - THREE_YEARS_MS));
   }
 
   // ---------- data layer (ported from MA Grid) ----------
@@ -118,78 +140,157 @@
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
   }
 
-  // Page backwards through /api/previous-tasks until we hit an already-cached
-  // id (incremental sync), an empty page, the 3-year window, or the page cap.
-  async function fetchNewActivities(cachedById) {
-    var nowMs = Date.now();
-    var windowStartMs = nowMs - THREE_YEARS_MS;
-    var cursor = new Date(nowMs);
-    var lastCursorMs = nowMs;
-    var fresh = {};
+  // The dashboard names its student in an inline script.
+  function pageAccountId() {
+    var scripts = document.querySelectorAll('script:not([src])');
+    for (var i = 0; i < scripts.length; i++) {
+      var m = /\bvar studentId\s*=\s*['"]?(\d+)/.exec(scripts[i].textContent);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  async function accountId() {
+    var id = pageAccountId();
+    if (id) return id;
+    var res = await fetch('/api/users/current', REQUEST);
+    if (!res.ok) throw new Error('users/current request failed: ' + res.status);
+    var body = await res.json();
+    var user = body && body.data && body.data.user;
+    if (!user || user.id == null) throw new Error('users/current: no account id');
+    return String(user.id);
+  }
+
+  async function fetchPage(before) {
+    // ?minumum=200 (their spelling) makes the pages larger than the default.
+    var url = '/api/previous-tasks/' + encodeURIComponent(before.toString()) + '?minumum=200';
+    var res = await fetch(url, REQUEST);
+    if (!res.ok) throw new Error('previous-tasks request failed: ' + res.status);
+    var items = await res.json();
+    // New shape: { result, error, data: { tasks: [...] } }. The old one was the bare list.
+    if (items && items.data && Array.isArray(items.data.tasks)) items = items.data.tasks;
+    if (!Array.isArray(items)) throw new Error('previous-tasks: expected a JSON array');
+    return items;
+  }
+
+  // Page backwards through /api/previous-tasks, handing each page's unseen tasks
+  // to onPage, until a task in `known`, the end of the history, the 3-year window
+  // or the page cap. `from` carries on below a task fetched earlier.
+  async function walk(known, from, onPage) {
+    var oldest = from;
+    var seen = {};
+    if (from) seen[from.id] = true;
+    var pad = 0;
+    var floor = -MAX_PAD_MS; // the lowest pad not yet known to be too early
+    var cutoff = cutoffDay();
 
     for (var page = 0; page < MAX_PAGES; page++) {
-      // ?minumum=200 (their spelling) raises the page size from 25 → ~8x fewer requests.
-      var url = '/api/previous-tasks/' + encodeURIComponent(cursor.toString()) + '?minumum=200';
-      // The site refuses requests without its API version (426). Fixed on purpose:
-      // the number names the answer format this code reads.
-      var res = await fetch(url, { credentials: 'include', headers: { 'X-Client-API-Version': '3' } });
-      if (!res.ok) throw new Error('previous-tasks request failed: ' + res.status);
-      var items = await res.json();
-      // New shape: { result, error, data: { tasks: [...] } }. The old one was the bare list.
-      if (items && items.data && Array.isArray(items.data.tasks)) items = items.data.tasks;
-      if (!Array.isArray(items)) throw new Error('previous-tasks: expected a JSON array');
-      if (items.length === 0) break;
+      if (page) await sleep(SLEEP_MS);
+      // Read as this computer's local time, plus a second to include that task.
+      var items = await fetchPage(oldest
+        ? new Date(Date.parse(oldest.completed.replace(/Z$/, '')) + 1000 + pad)
+        : new Date());
+      var dated = items.filter(function (t) {
+        return t && t.id != null && typeof t.completed === 'string' && dayOf(t.completed);
+      });
 
-      var oldest = Infinity;
-      var sawCached = false;
-      for (var i = 0; i < items.length; i++) {
-        var it = items[i];
-        if (!it) continue;
-        var ms = parseCompletedMs(it.completed);
-        if (isFinite(ms)) oldest = Math.min(oldest, ms);
-        if (it.id == null) continue;
-        if (cachedById[it.id]) {
-          sawCached = true;
-        } else if (isFinite(ms)) {
-          fresh[it.id] = {
-            id: it.id,
-            pointsAwarded: Number(it.pointsAwarded) || 0,
-            completed: ms,
-          };
+      // The site's times are in the account's zone, which may not be this one, so
+      // the cursor can miss. A page that repeats the oldest task so far proves
+      // nothing was skipped. One that does not either landed too early (move
+      // later) or, if it is all newer than that task, too late (move earlier).
+      var late = false;
+      if (oldest && !dated.some(function (t) { return t.id === oldest.id; })) {
+        late = dated.length > 0 && dated.every(function (t) { return t.completed >= oldest.completed; });
+        if (!late && pad < MAX_PAD_MS) {
+          floor = pad + MIN_STEP_MS;
+          pad += PAD_STEP_MS;
+          continue;
         }
       }
 
-      if (sawCached) break;            // reached data from a previous sync
-      if (!isFinite(oldest)) break;    // no parsable timestamps: cannot advance
-      var nextMs = oldest - 1;
-      if (nextMs <= windowStartMs) break;
-      if (nextMs === lastCursorMs) break; // cursor stuck
-      lastCursorMs = nextMs;
-      cursor = new Date(nextMs);
-      await sleep(SLEEP_MS);
+      var fresh = dated.filter(function (t) { return !seen[t.id]; });
+      // Many repeats also mean the cursor lands well after the oldest task (this
+      // computer is west of the account's zone). Tighten it, or a whole page
+      // could be repeats and look like the end of the history.
+      if (late || dated.length - fresh.length > MAX_REPEATS) {
+        var back = PAD_STEP_MS;
+        while (back > MIN_STEP_MS && pad - back < floor) back /= 2;
+        if (pad - back >= floor) {
+          pad -= back;
+          if (late || !fresh.length) continue;
+        }
+        // Never save a history with a hole in it.
+        if (late) throw new Error('previous-tasks: could not page past ' + oldest.completed);
+      }
+      if (!fresh.length) break;
+      var reachedKnown = fresh.some(function (t) { return known[t.id]; });
+      fresh.forEach(function (t) {
+        seen[t.id] = true;
+        if (!oldest || t.completed < oldest.completed) oldest = { id: t.id, completed: t.completed };
+      });
+      await onPage(fresh, oldest);
+      if (reachedKnown || dayOf(oldest.completed) < cutoff) break;
     }
-
-    return fresh;
   }
 
-  async function sync() {
-    var cached = (await store.get(ACT_KEY)) || {};
-    var fresh = await fetchNewActivities(cached);
-    var merged = Object.assign({}, cached, fresh);
+  // What to show for an account. Until its own history is complete, that is what
+  // an older version saved (less tasks known to be another account's), overlaid
+  // with what the full load has fetched so far.
+  function historyFor(items, id) {
+    if (items[HISTORY + id]) return items[HISTORY + id];
+    var old = Object.assign({}, items[OLD_KEY]);
+    Object.keys(items).forEach(function (key) {
+      var other = key.indexOf(HISTORY) === 0 ? items[key]
+        : key.indexOf(RELOAD) === 0 && key !== RELOAD + id ? items[key].tasks : {};
+      Object.keys(other).forEach(function (taskId) { delete old[taskId]; });
+    });
+    return Object.assign(old, (items[RELOAD + id] || {}).tasks);
+  }
 
-    // Prune entries that fell out of the 3-year window (and any unparsable ones).
-    var cutoff = Date.now() - THREE_YEARS_MS;
-    Object.keys(merged).forEach(function (id) {
-      var ms = parseCompletedMs(merged[id] && merged[id].completed);
-      if (!isFinite(ms) || ms < cutoff) delete merged[id];
-      else merged[id].completed = ms;
+  async function sync(onProgress) {
+    var id = await accountId();
+    var items = await store.all();
+    var saved = items[HISTORY + id];
+    var shown = historyFor(items, id);
+    var reload = items[RELOAD + id] || { tasks: {}, oldest: null };
+    var tasks = Object.assign({}, saved || reload.tasks);
+
+    function add(fresh) {
+      fresh.forEach(function (t) {
+        tasks[t.id] = { id: t.id, pointsAwarded: Number(t.pointsAwarded) || 0, completed: t.completed };
+      });
+    }
+
+    if (saved) {
+      await walk(saved, null, add);
+    } else {
+      // Full load, saved page by page so leaving the dashboard does not restart it.
+      // First what was finished since it began, saved only once it has caught up.
+      if (reload.oldest) await walk(reload.tasks, null, add);
+      await walk({}, reload.oldest, async function (fresh, oldest) {
+        add(fresh);
+        var progress = {};
+        progress[RELOAD + id] = { tasks: tasks, oldest: oldest };
+        progress[ACCOUNT_KEY] = id;
+        await store.set(progress);
+        onProgress(Object.assign({}, shown, tasks));
+      });
+      // Nothing came back: keep showing the old data and try again next time.
+      if (!Object.keys(tasks).length) return shown;
+    }
+
+    // Drop entries that fell out of the 3-year window.
+    var cutoff = cutoffDay();
+    Object.keys(tasks).forEach(function (taskId) {
+      if (!(dayOf(tasks[taskId].completed) >= cutoff)) delete tasks[taskId];
     });
 
     var toSave = {};
-    toSave[ACT_KEY] = merged;
-    toSave[SYNC_KEY] = Date.now();
+    toSave[HISTORY + id] = tasks;
+    toSave[ACCOUNT_KEY] = id;
     await store.set(toSave);
-    return merged;
+    await store.remove(RELOAD + id);
+    return tasks;
   }
 
   // ---------- aggregation ----------
@@ -355,6 +456,17 @@
     if (!root || !els) return;
     var s = settings();
     var today = startOfDay(new Date());
+
+    // The site dates tasks in the account's time zone, which can be a day or two
+    // ahead of this computer's while travelling: count such a day as today.
+    var latest = new Date(today);
+    latest.setDate(latest.getDate() + 2);
+    var tasks = Object.keys(lastById).map(function (id) {
+      return { day: dayOf(lastById[id].completed), xp: Number(lastById[id].pointsAwarded) || 0 };
+    });
+    tasks.forEach(function (t) {
+      if (t.day && t.day > dateKey(today) && t.day <= dateKey(latest)) today = parseKey(t.day);
+    });
     var todayKey = dateKey(today);
 
     var startDate = null;
@@ -366,14 +478,11 @@
 
     // Daily XP totals; days before mamStartDate (and any future-dated noise) are ignored.
     var daily = {};
-    Object.keys(lastById).forEach(function (id) {
-      var a = lastById[id];
-      var ms = parseCompletedMs(a && a.completed);
-      if (!isFinite(ms)) return;
-      var key = dateKey(new Date(ms));
-      if (startKey && key < startKey) return;
-      if (key > todayKey) return;
-      daily[key] = (daily[key] || 0) + (Number(a.pointsAwarded) || 0);
+    tasks.forEach(function (t) {
+      if (!t.day) return;
+      if (startKey && t.day < startKey) return;
+      if (t.day > todayKey) return;
+      daily[t.day] = (daily[t.day] || 0) + t.xp;
     });
 
     // Stats range: startDate onward, or first activity onward when unset.
@@ -463,6 +572,11 @@
 
   // ---------- sync + render ----------
 
+  function show(byId) {
+    lastById = byId;
+    render();
+  }
+
   function refresh() {
     if (refreshing) return Promise.resolve();
     refreshing = true;
@@ -470,11 +584,8 @@
       els.btn.disabled = true;
       els.btn.classList.add('mam-hm__refresh--busy');
     }
-    return sync()
-      .then(function (merged) {
-        lastById = merged;
-        render();
-      })
+    return sync(show)
+      .then(show)
       .catch(function (e) {
         console.warn('[mam-heatmap] sync failed:', e);
       })
@@ -542,10 +653,9 @@
     unmount(); // clear any stale node (incl. one left in the other column)
     mountInto(anchor, side);
 
-    // Render from cache immediately, then incremental-sync and re-render.
-    store.get(ACT_KEY).then(function (cached) {
-      lastById = cached || {};
-      render();
+    // Render from cache immediately, then sync and re-render.
+    store.all().then(function (items) {
+      show(historyFor(items, pageAccountId() || items[ACCOUNT_KEY]));
       refresh();
     });
   }

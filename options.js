@@ -114,7 +114,8 @@
     });
 
     document.getElementById('clearCache').addEventListener('click', function () {
-      chrome.storage.local.remove(['mamActivities', 'mamLastSync'], function () {
+      // Everything in local storage is activity history, for every account.
+      chrome.storage.local.clear(function () {
         flash('clearCache', 'Cleared');
       });
     });
