@@ -222,6 +222,10 @@ html:not([data-mam-off]) [data-ma-type="assessment"] {
   border-left-color: var(--ctp-mauve) !important;
 }
 
+html:not([data-mam-off]) [data-ma-type="diagnostic"] {
+  border-left-color: var(--ctp-teal) !important;
+}
+
 /* ------------------------------------------------ site fixes: type badges */
 
 html:not([data-mam-off]) [data-ma-type="lesson"] .taskHeader > span:first-of-type {
@@ -238,6 +242,10 @@ html:not([data-mam-off]) [data-ma-type="multistep"] .taskHeader > span:first-of-
 
 html:not([data-mam-off]) [data-ma-type="assessment"] .taskHeader > span:first-of-type {
   color: var(--ctp-mauve) !important;
+}
+
+html:not([data-mam-off]) [data-ma-type="diagnostic"] .taskHeader > span:first-of-type {
+  color: var(--ctp-teal) !important;
 }
 
 /* ------------------------------------------------ site fixes: checkmarks */

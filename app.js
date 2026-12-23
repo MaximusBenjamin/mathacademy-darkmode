@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var TYPES = ['lesson', 'review', 'multistep', 'assessment'];
+  var TYPES = ['lesson', 'review', 'multistep', 'assessment', 'diagnostic'];
 
   function stamp() {
     var headers = document.querySelectorAll('.taskHeader');
